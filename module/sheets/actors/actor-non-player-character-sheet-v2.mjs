@@ -18,6 +18,9 @@ export default class AtoriaActorNonPlayerCharacterSheetV2 extends AtoriaActorShe
       template:
         "systems/atoria/templates/v2/actors/parts/character-simple-skill-n-knowledge.hbs",
     },
+    keyword_setup: {
+      template: "systems/atoria/templates/v2/actors/parts/keywords_setup.hbs",
+    },
   };
 
   async _preparePartContext(partId, context, options) {
@@ -178,6 +181,28 @@ export default class AtoriaActorNonPlayerCharacterSheetV2 extends AtoriaActorShe
             "sturdiness",
           ],
         };
+        break;
+      case "keyword_setup":
+        context.is_active_page = this.isEditingMode;
+
+        context.keywords_setup = this.actor.system.keywords;
+        for (const [keyword_id, keyword] of Object.entries(
+          context.keywords_setup,
+        )) {
+          keyword.effect_levels = [keyword.effect_level_1];
+          if (keyword.effect_level_2) {
+            keyword.effect_levels.push(keyword.effect_level_2);
+          }
+          if (keyword.effect_level_3) {
+            keyword.effect_levels.push(keyword.effect_level_3);
+          }
+          if (keyword.effect_level_4) {
+            keyword.effect_levels.push(keyword.effect_level_4);
+          }
+          if (keyword.effect_level_5) {
+            keyword.effect_levels.push(keyword.effect_level_5);
+          }
+        }
         break;
       default:
         break;

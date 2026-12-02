@@ -1542,6 +1542,10 @@
 .system-atoria .atoria-player-action-page > .spell-area {
   margin: 0;
 }
+.system-atoria .atoria-player-keywords-page {
+  grid-area: kwd;
+  max-width: 950px;
+}
 .system-atoria .atoria-player-keywords-page .atoria-keywords-list {
   display: flex;
   flex-direction: column;
@@ -1773,7 +1777,7 @@
 }
 .system-atoria .sheet.non-player-character .window-content {
   display: grid;
-  grid-template-areas: "char-hdr char-hdr " "char-smpl-skl-knw char-smpl-inv ";
+  grid-template-areas: "char-hdr char-hdr " "char-smpl-skl-knw char-smpl-inv " "kwd kwd ";
   grid-template-columns: var(--atoria-skill-width) max-content;
 }
 .system-atoria .sheet.non-player-character .window-content div:not(.colored) > h5,
