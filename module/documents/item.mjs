@@ -429,10 +429,28 @@ export default class AtoriaItem extends Item {
     ];
     if (!item_with_time_limitation.includes(this.type)) return [];
     let changelog_messages = [];
+    if (this.type == "weapon" && this.system.keywords.sharpened > 0) {
+      changelog_messages.push(
+        game.i18n.format("ATORIA.Chat_message.Changelog.Regain", {
+          type:
+            this.name +
+            " - " +
+            game.i18n.localize(
+              this.system.schema.fields.keywords.fields.sharpened.label,
+            ),
+          previous: this.system.keywords.sharpened,
+          new: 0,
+        }),
+      );
+      await this.update({
+        "system.keywords.sharpened": 0,
+      });
+    }
     if (this.type != "spell") {
-      if (time_phase_type !== this.system.limitation.regain_type) return [];
+      if (time_phase_type !== this.system.limitation.regain_type)
+        return changelog_messages;
       if (this.system.limitation.usage_left >= this.system.limitation.usage_max)
-        return [];
+        return changelog_messages;
 
       changelog_messages.push(
         game.i18n.format("ATORIA.Chat_message.Changelog.Regain", {

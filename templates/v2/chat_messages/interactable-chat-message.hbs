@@ -41,12 +41,14 @@
         {{{message.content}}}
     </div>
 
+    {{#if (or (eq user._id author._id) user.isGM)}}
     {{#if message.system.used_perks}}
         {{#if (or (eq user._id author._id) user.isGM)}}
             {{#each message.system.used_perks}}
             <label class="used-perk" data-tooltip="{{this.description}}">{{localize this.name}}</label>
             {{/each}}
         {{/if}}
+    {{/if}}
     {{/if}}
 
     {{#if message.system.saves_asked}}
