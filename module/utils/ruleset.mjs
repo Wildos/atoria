@@ -2498,14 +2498,14 @@ RULESET["keywords"] = {
               "ATORIA.Ruleset.Keywords_description.Direct",
             ),
             skill_alterations: [],
-            limit_amount: 0,
+            limit_amount: 1,
           },
           {
             effect: game.i18n.localize(
               "ATORIA.Ruleset.Keywords_description.Direct",
             ),
             skill_alterations: [],
-            limit_amount: 0,
+            limit_amount: 1,
           },
         ],
         label: "ATORIA.Ruleset.Keywords.Direct",

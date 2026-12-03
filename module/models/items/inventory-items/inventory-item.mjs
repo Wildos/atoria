@@ -204,7 +204,7 @@ export default class AtoriaInventoryItem extends atoria_models.AtoriaItemBase {
       }),
       direct: new fields.NumberField({
         required: true,
-        initial: 0,
+        initial: 1,
         min: 0,
         max: utils.ruleset.keywords.max_amount.direct,
         label: "ATORIA.Ruleset.Keywords.Direct",
