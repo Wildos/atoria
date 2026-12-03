@@ -1523,7 +1523,7 @@
         },
         "Disability": {
           "Label": "Incapacité",
-          "Description": "Mouvement, somatique et verbale inutilisable."
+          "Description": "Mouvement, action et opportunité somatique et verbale inutilisable."
         },
         "Incited": {
           "Label": "Incité",
