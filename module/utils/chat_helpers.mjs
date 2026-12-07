@@ -36,10 +36,14 @@ export async function create_rolls_with_effect(
   effects_data,
   critical_effects_data,
 ) {
-  const roll = new my_rolls.AtoriaDOSRoll(actor.getRollData(), roll_data);
-  await roll.evaluate();
+  let rolls = [];
+  for (let i = 0; i < (roll_data.amount_of_roll ?? 1); i++) {
+    let roll = new my_rolls.AtoriaDOSRoll(actor.getRollData(), roll_data);
+    await roll.evaluate();
+    rolls.push(roll);
+  }
 
-  let rolls = [roll];
+  let roll = rolls[0];
 
   for (let effect_data of effects_data) {
     let effect_roll = new my_rolls.AtoriaEffectRoll(
@@ -88,12 +92,12 @@ export async function create_simple_effect_rolls(effects_data) {
 export async function chat_message_from_roll(
   actor,
   message_mode,
+  flavor_text,
   rolls,
   system_data,
 ) {
   let content = "";
   let is_emote = false;
-  let flavor_text = "";
 
   return createInteractableChatMessage(
     message_mode,

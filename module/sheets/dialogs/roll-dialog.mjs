@@ -358,6 +358,8 @@ export default class AtoriaRollDialog extends HandlebarsApplicationMixin(
       used_keywords: used_keywords,
       used_supplementaries: used_supplementaries,
       used_perks: used_perks,
+
+      amount_of_roll: form_data_obj.amount_of_roll,
     };
     this.close({ submitted: true });
   }

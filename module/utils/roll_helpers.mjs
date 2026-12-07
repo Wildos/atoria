@@ -72,7 +72,6 @@ export function get_roll_data(roll_parameters, skill_path) {
     );
   }
 
-  console.debug(roll_parameters);
   for (let supp_data of roll_parameters.used_supplementaries) {
     let alterations = [supp_data.skill_alteration].map((skill_alteration) => {
       let result = {
