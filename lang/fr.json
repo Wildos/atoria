@@ -216,8 +216,8 @@
         "Delete": "Suppression"
       },
       "Effect": {
-        "Title": "Effets",
-        "Create": "Créer effect",
+        "Title": "Modificateur",
+        "Create": "Créer Modificateur",
         "Edit": "Éditer",
         "Delete": "Suppression"
       },
@@ -1662,8 +1662,8 @@
       "spell": "Sort",
       "technique": "Technique",
       "incantatory-addition": "Ajout",
-      "effect": "Effet"
+      "effect": "Modificateur"
     },
-    "Effect": "Effet"
+    "Effect": "Modificateur"
   }
 }
