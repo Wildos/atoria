@@ -197,14 +197,14 @@ Hooks.once("init", function () {
     default: "",
   });
 
-  game.settings.register("atoria", "display_player_sheet_horizontally", {
-    name: "ATORIA.Settings.DisplayPlayerSheetHorizontally",
-    hint: "ATORIA.Settings.DisplayPlayerSheetHorizontallyHint",
-    scope: "client",
-    config: true,
-    type: new foundry.data.fields.BooleanField(),
-    default: false,
-  });
+  // game.settings.register("atoria", "display_player_sheet_horizontally", {
+  //   name: "ATORIA.Settings.DisplayPlayerSheetHorizontally",
+  //   hint: "ATORIA.Settings.DisplayPlayerSheetHorizontallyHint",
+  //   scope: "client",
+  //   config: true,
+  //   type: new foundry.data.fields.BooleanField(),
+  //   default: false,
+  // });
 
   game.settings.register("atoria", "languages", {
     name: "ATORIA.Settings.Knowledges.Languages.Label",

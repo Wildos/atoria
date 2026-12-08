@@ -429,10 +429,7 @@ export default class AtoriaActorPlayerCharacterSheetV2 extends AtoriaActorSheetV
       case "character_side_page":
         context.is_active_page = this.tabGroups["primary"] === "character";
 
-        context.is_forced_horizontally = game.settings.get(
-          "atoria",
-          "display_player_sheet_horizontally",
-        );
+        context.is_forced_horizontally = true;
         context.skill_n_knowledge_sorting_list = {
           "system.skills": this.isEditingMode
             ? ["weapon", "physical", "social"]
