@@ -37,6 +37,10 @@
       "New_name": "Nouveau Nom",
       "Invalid_name": "Nom invalid",
       "Name": "Nom",
+      "Title": "Titre",
+      "Tooltip": "Tooltip",
+      "Success": "Succès",
+      "Mastery": "Maîtrise",
       "Description": "Description",
       "Quantity": "Quantité",
       "Effect": "Effet",
@@ -408,7 +412,8 @@
           "gm": "Privé",
           "blind": "Aveugle"
         },
-        "Aiming": "Viser"
+        "Aiming": "Viser",
+        "AmountOfRoll": "jet.s"
       },
       "Item_roll": {
         "Title": "Jet pour {element_name}",

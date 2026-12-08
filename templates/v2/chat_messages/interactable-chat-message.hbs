@@ -20,10 +20,14 @@
         <span class="whisper-to">{{localize 'CHAT.To'}}: {{whisperTo}}</span>
         {{/if}}
 
-        {{#if message.system.forced_title}}
+        {{#if message.system.title}}
         <span class="atoria" style="flex: 0 0 100%">
-        <h5 {{#if (or (eq user._id author._id) user.isGM)}}data-tooltip-class="atoria-tooltip" data-tooltip="{{{message.system.forced_tooltip}}}" style="position:relative"{{/if}}>{{localize message.system.forced_title}}</h5>
-        </span>
+        <h5 {{#if (or (eq user._id author._id) user.isGM)}}data-tooltip-class="atoria-tooltip"
+            data-tooltip="{{{message.system.tooltip}}}" style="position:relative"{{/if}}>
+
+            {{#if (and (or (eq user._id author._id) user.isGM) message.system.mastery)}}<div class="atoria-exponent">{{message.system.mastery}}</div>{{/if}}
+            {{localize message.system.title}}{{#if (or (eq user._id author._id) user.isGM)}}: {{message.system.success_value}}{{/if}}
+        </h5>
         {{/if}}
 
         {{#if message.flavor}}

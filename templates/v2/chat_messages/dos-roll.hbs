@@ -3,31 +3,6 @@
 {{#if is_success}}success{{else}}failure{{/if}}
 {{#if (or is_critical_success is_critical_failure)}}critical{{/if}}
 ">
-    <h5 {{#if owner_or_gm}}data-tooltip-class="atoria-tooltip" data-tooltip="{{{descriptive_tooltip}}}" style="position:relative"{{/if}}>
-        {{#if (and owner_or_gm mastery)}}<div class="atoria-exponent">{{mastery}}</div>{{/if}}
-
-        {{localize title}}{{#if owner_or_gm}}: {{success_value}}{{/if}}</h5>
-    <label class="alteration-label">
-        {{#if adv_disadv}}
-        <span>{{adv_disadv}}</span>
-        {{/if}}
-        {{#if luck_applied}}
-        <span>{{localize "ATORIA.Ruleset.Luck"}}: {{luck_applied}}</span>
-        {{/if}}
-        {{#if dos_mod}}
-        <span>{{localize "ATORIA.Chat_message.Dice.Dos"}}: {{dos_mod}}</span>
-        {{/if}}
-        {{#if aiming_type}}
-        <span>{{localize "ATORIA.Chat_message.Dice.Aiming_type"}}: {{localize aiming_type}}</span>
-        {{/if}}
-
-        {{#if is_danger}}
-        <span>{{localize "ATORIA.Chat_message.Dice.Is_Danger"}}</span>
-        {{/if}}
-    </label>
-    {{#if (or adv_disadv luck_applied dos_mod is_danger)}}
-        <hr/>
-    {{/if}}
     <div class="flexrow">
         <label class="title" data-tooltip='{{{dice_tooltip}}}'>
         {{#if is_success}}

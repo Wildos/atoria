@@ -374,7 +374,19 @@ export default class AtoriaActor extends Actor {
         description: used_perks_data.feature.description,
       });
     }
+
+    roll_data.amount_of_roll = roll_parameters.amount_of_roll;
+    let rolls = await utils.create_rolls_with_effect(
+      this,
+      roll_data,
+      effects_data,
+      critical_effects_data,
+    );
+
     let system_data = {
+      title: skill.proper_label,
+      success_value: rolls[0]._success_value,
+      mastery: rolls[0]._mastery,
       used_perks: used_perks,
       saves_asked: utils.get_asked_saves(roll_parameters).map((skill_path) => {
         let skill_path_parts = skill_path.split(".");
@@ -387,30 +399,53 @@ export default class AtoriaActor extends Actor {
         };
       }),
     };
+    let flavor = `
+          ${rolls[0].adv_disadv_string ? "<span>" + rolls[0].adv_disadv_string + "</span>" : ""}
 
-    let rolls = await utils.create_rolls_with_effect(
-      this,
-      roll_data,
-      effects_data,
-      critical_effects_data,
-    );
+          ${rolls[0].luck_applied ? "<span>" + game.i18n.localize("ATORIA.Ruleset.Luck") + ": " + rolls[0].luck_applied + "</span>" : ""}
 
+          ${rolls[0].dos_mod ? "<span>" + game.i18n.localize("ATORIA.Chat_message.Dice.Dos") + ": " + rolls[0].dos_mod + "</span>" : ""}
+
+          ${
+            roll_data.aiming_type == undefined
+              ? ""
+              : "<span>" +
+                game.i18n.localize("ATORIA.Chat_message.Dice.Aiming_type") +
+                ": " +
+                game.i18n.localize(roll_data.aiming_type) +
+                "</span>"
+          }
+
+          ${rolls[0].is_danger ? "<span>" + game.i18n.localize("ATORIA.Chat_message.Dice.Is_Danger") + "</span>" : ""}
+    `;
+    if (!flavor?.trim()) {
+      flavor = undefined;
+    } else {
+      flavor =
+        '<label class="atoria-alteration-label">' + flavor + "</label><hr/>";
+    }
     await utils.chat_message_from_roll(
       this,
       roll_parameters.message_mode,
+      flavor,
       rolls,
       system_data,
     );
 
     // Consume resource used
-    for (let keyword of roll_parameters.used_keywords) {
-      this.takeOneKeywordUse(keyword);
-    }
-    for (let perk_item of roll_parameters.used_perks) {
-      perk_item.takeOneLimitationUse();
+    for (let i = 0; i < (roll_parameters.amount_of_roll ?? 1); i++) {
+      for (let keyword of roll_parameters.used_keywords) {
+        await this.takeOneKeywordUse(keyword);
+      }
+      for (let perk_item of roll_parameters.used_perks) {
+        await perk_item.takeOneLimitationUse();
+      }
     }
     this.update({
-      "system.luck": this.system.luck - roll_parameters.roll_data.luck_applied,
+      "system.luck":
+        this.system.luck -
+        roll_parameters.roll_data.luck_applied *
+          (roll_parameters.amount_of_roll ?? 1),
     });
   }
 
@@ -763,17 +798,17 @@ export default class AtoriaActor extends Actor {
     return actable_mod_list;
   }
 
-  takeOneKeywordUse(keyword_data) {
+  async takeOneKeywordUse(keyword_data) {
     let keyword_id = keyword_data.id;
     console.log(keyword_data);
     if (keyword_id == "direct") {
       let direct_type = keyword_data.direct_type;
-      this.update({
+      await this.update({
         [`system.keywords.${keyword_id}.limit_remaining.${direct_type}`]:
           this.system.keywords[keyword_id].limit_remaining[direct_type] - 1,
       });
     } else {
-      this.update({
+      await this.update({
         [`system.keywords.${keyword_id}.limit_remaining`]:
           this.system.keywords[keyword_id].limit_remaining - 1,
       });

@@ -2060,6 +2060,9 @@
 .system-atoria .chat-message .atoria .title {
   min-width: fit-content;
 }
+.system-atoria .chat-message .atoria .atoria-alteration-label {
+  color: var(--color-dark-1);
+}
 .system-atoria .chat-message .atoria .result-degree {
   flex: 0;
   min-width: 6em;

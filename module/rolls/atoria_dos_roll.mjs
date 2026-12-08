@@ -80,6 +80,35 @@ export default class AtoriaDOSRoll extends Roll {
     return this.is_critical_failure || this.is_critical_success;
   }
 
+  get adv_disadv_string() {
+    const adv_minus_disadv = this._advantage_amount - this._disadvantage_amount;
+    const adv_disadv_localize_string =
+      adv_minus_disadv === 0
+        ? ""
+        : adv_minus_disadv > 0
+          ? "ATORIA.Chat_message.Dice.Advantage"
+          : "ATORIA.Chat_message.Dice.Disadvantage";
+    const adv_disadv_amount = Math.abs(adv_minus_disadv);
+    const adv_disadv_localize_string_plural =
+      adv_minus_disadv === 0 || adv_disadv_amount === 1 ? "" : "s";
+    const adv_disadv_string = game.i18n.format(
+      adv_disadv_localize_string.concat(adv_disadv_localize_string_plural),
+      { amount: adv_disadv_amount },
+    );
+    return adv_disadv_string;
+  }
+
+  get luck_applied() {
+    return this._luck_applied;
+  }
+
+  get dos_mod() {
+    return this._dos_mod;
+  }
+  get is_danger() {
+    return this._is_danger;
+  }
+
   static fromData(data) {
     const roll = new this(data.data, data.options);
 
@@ -164,21 +193,6 @@ export default class AtoriaDOSRoll extends Roll {
   } = {}) {
     if (!this._evaluated) await this.evaluate();
 
-    // /!\ You can't use "this.options" here only variables inside this as some cache issue seem to appear else
-    const adv_minus_disadv = this._advantage_amount - this._disadvantage_amount;
-    const adv_disadv_localize_string =
-      adv_minus_disadv === 0
-        ? ""
-        : adv_minus_disadv > 0
-          ? "ATORIA.Chat_message.Dice.Advantage"
-          : "ATORIA.Chat_message.Dice.Disadvantage";
-    const adv_disadv_amount = Math.abs(adv_minus_disadv);
-    const adv_disadv_localize_string_plural =
-      adv_minus_disadv === 0 || adv_disadv_amount === 1 ? "" : "s";
-    const adv_disadv_string = game.i18n.format(
-      adv_disadv_localize_string.concat(adv_disadv_localize_string_plural),
-      { amount: adv_disadv_amount },
-    );
     const user_level = game.actors.get(this._owning_actor_id)?.getUserLevel();
 
     const chatData = {
@@ -199,7 +213,7 @@ export default class AtoriaDOSRoll extends Roll {
       is_success: isPrivate ? false : this.is_success,
       is_critical_success: isPrivate ? false : this.is_critical_success,
       is_critical_failure: isPrivate ? false : this.is_critical_failure,
-      adv_disadv: isPrivate ? "" : adv_disadv_string,
+      adv_disadv: isPrivate ? "" : this.adv_disadv_string,
       is_danger: isPrivate ? "" : this._is_danger,
       luck_applied: isPrivate ? "" : this._luck_applied,
       dos_mod: isPrivate ? "" : this._dos_mod,
