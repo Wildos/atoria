@@ -489,7 +489,7 @@
       "Resistance": {
         "Main": "Résistance",
         "Acid": "Acide",
-        "Arcanic": "Arcanique",
+        "Arcanic": "Arcane",
         "Fire": "Feu",
         "Lightning": "Foudre",
         "Cold": "Froid",
@@ -503,7 +503,7 @@
         "Piercing": "Perforant",
         "Slashing": "Tranchant",
         "Acid": "Acide",
-        "Arcanic": "Arcanique",
+        "Arcanic": "Arcane",
         "Fire": "Feu",
         "Lightning": "Foudre",
         "Cold": "Froid",
@@ -973,7 +973,7 @@
             "Why": "Relicat pour les heros"
           },
           "Song-n-dance": {
-            "Label": "Chant & Danse",
+            "Label": "Musique",
             "Entertaining": {
               "Label": "Divertissant"
             },
