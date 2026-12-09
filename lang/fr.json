@@ -896,7 +896,24 @@
         "Erudition": {
           "Label": "Éruditions",
           "Language": {
-            "Label": "Langue"
+            "Label": "Langue",
+            "Rank": {
+              "Title": "Rang",
+              "Zero": "Rang 0",
+              "One": "Rang 1",
+              "Two": "Rang 2",
+              "Three": "Rang 3",
+              "Four": "Rang 4",
+              "Five": "Rang 5",
+              "Six": "Rang 6",
+              "ZeroTitle": "Aucune notion",
+              "OneTitle": "Langage simple",
+              "TwoTitle": "Langage courant",
+              "ThreeTitle": "Langage courant",
+              "FourTitle": "Langage intermédiaire",
+              "FiveTitle": "Langage intermédiaire",
+              "SixTitle": "Langage soutenu"
+            }
           },
           "Medecine": {
             "Label": "Médecine",
@@ -937,18 +954,6 @@
               "Label": "Tatouage"
             }
           },
-          "Symbolism": {
-            "Label": "Symbolique",
-            "Heraldry": {
-              "Label": "Héraldique"
-            },
-            "Cryptography": {
-              "Label": "Cryptographie"
-            },
-            "Cartography": {
-              "Label": "Cartographie"
-            }
-          },
           "Science": {
             "Label": "Science",
             "Mathematic": {
@@ -968,6 +973,9 @@
             },
             "Expedition": {
               "Label": "Expédition"
+            },
+            "Cartography": {
+              "Label": "Cartographie"
             }
           }
         },
@@ -1041,6 +1049,9 @@
             },
             "Lock-picking": {
               "Label": "Crochetage"
+            },
+            "Cryptography": {
+              "Label": "Cryptographie"
             }
           },
           "Nature": {

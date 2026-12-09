@@ -543,6 +543,10 @@
   align-items: center;
   justify-content: center;
 }
+.system-atoria .atoria-skill-display > select {
+  flex: 0;
+  min-width: fit-content;
+}
 .system-atoria .atoria-skill-display,
 .system-atoria .atoria-skill-cat-display {
   min-width: var(--atoria-skill-width);

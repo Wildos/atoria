@@ -621,18 +621,29 @@ export default class AtoriaActorBase extends atoria_models.AtoriaDataModel {
             let mid_fields = {};
             if (Array.isArray(mid_data)) {
               for (const key of mid_data) {
-                mid_fields[key] = helpers.skillField(
-                  utils.ruleset.character.getKnowledgeLabel([
-                    "knowledges",
-                    parent_key,
-                    mid_key,
-                    key,
-                  ]),
-                  utils.ruleset.character.getKnowledgeInitialSuccess(
-                    this.type,
-                    key,
-                  ),
-                );
+                if (mid_key == "language") {
+                  mid_fields[key] = helpers.languageField(
+                    utils.ruleset.character.getKnowledgeLabel([
+                      "knowledges",
+                      parent_key,
+                      mid_key,
+                      key,
+                    ]),
+                  );
+                } else {
+                  mid_fields[key] = helpers.skillField(
+                    utils.ruleset.character.getKnowledgeLabel([
+                      "knowledges",
+                      parent_key,
+                      mid_key,
+                      key,
+                    ]),
+                    utils.ruleset.character.getKnowledgeInitialSuccess(
+                      this.type,
+                      key,
+                    ),
+                  );
+                }
               }
             } else {
               console.error("KnowledgesTree is not valid");

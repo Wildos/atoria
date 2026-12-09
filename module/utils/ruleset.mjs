@@ -388,7 +388,6 @@ RULESET["character"] = class ActorRuleset {
             "runic",
             "science",
             "strategy",
-            "symbolism",
             "zoology",
           ],
           utilitarian: [
@@ -440,8 +439,7 @@ RULESET["character"] = class ActorRuleset {
               .map((elem) => elem.id),
             runic: ["enchantment", "inscription", "tattoo"],
             science: ["astronomy", "geology", "mathematic"],
-            strategy: ["battle", "expedition"],
-            symbolism: ["heraldry", "cryptography", "cartography"],
+            strategy: ["battle", "expedition", "cartography"],
             zoology: game.settings
               .get("atoria", "zoologies")
               .map((elem) => elem.id),
@@ -451,7 +449,7 @@ RULESET["character"] = class ActorRuleset {
             hunting: ["tracking", "cutting"],
             construction: ["masonry", "carpentry"],
             dressage: ["taming", "war"],
-            theft: ["pickpocketing", "lock-picking"],
+            theft: ["pickpocketing", "lock-picking", "cryptography"],
             nature: ["farming", "herbalist", "fungus"],
             fishing: ["bank", "high-sea"],
             transport: ["mounting", "land", "sea"],
@@ -489,7 +487,6 @@ RULESET["character"] = class ActorRuleset {
           "erudition.runic",
           "erudition.science",
           "erudition.strategy",
-          "erudition.symbolism",
           "erudition.zoology",
 
           "utilitarian.song-n-dance",

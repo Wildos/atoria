@@ -578,7 +578,6 @@ export default class AtoriaActorPlayerCharacterSheetV2 extends AtoriaActorSheetV
             "runic",
             "science",
             "strategy",
-            "symbolism",
             "zoology",
           ],
 
@@ -593,11 +592,10 @@ export default class AtoriaActorPlayerCharacterSheetV2 extends AtoriaActorSheetV
             "geology",
             "mathematic",
           ],
-          "system.knowledges.erudition.strategy": ["battle", "expedition"],
-          "system.knowledges.erudition.symbolism": [
-            "heraldry",
+          "system.knowledges.erudition.strategy": [
+            "battle",
+            "expedition",
             "cartography",
-            "cryptography",
           ],
 
           "system.knowledges.utilitarian": [
@@ -624,6 +622,7 @@ export default class AtoriaActorPlayerCharacterSheetV2 extends AtoriaActorSheetV
           "system.knowledges.utilitarian.theft": [
             "pickpocketing",
             "lock-picking",
+            "cryptography",
           ],
           "system.knowledges.utilitarian.nature": [
             "farming",
@@ -680,6 +679,10 @@ export default class AtoriaActorPlayerCharacterSheetV2 extends AtoriaActorSheetV
           "system.knowledges.magic.blood": ["sacrifice", "puncture", "drain"],
           "system.knowledges.magic.earth": ["bastion", "telluric", "metallic"],
         };
+
+        context.languages_skills = game.settings
+          .get("atoria", "languages")
+          .map((elem) => "system.knowledges.erudition.language." + elem.id);
 
         context.items = await Promise.all(
           this.actor.items.map(async (i) => {

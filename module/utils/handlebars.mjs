@@ -216,6 +216,10 @@ function _multiplyString(string, amount) {
   return (string.string ?? string).repeat(repeat_amount);
 }
 
+function _concat(string_1, string_2) {
+  return string_1 + string_2;
+}
+
 export const registerHandlebarsHelpers = async function () {
   Handlebars.registerHelper({
     cleanLines: _cleanLines,

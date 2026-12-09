@@ -77,6 +77,29 @@ export function skillField(skill_label, initial_value, required = true) {
   );
 }
 
+export function languageField(skill_label) {
+  return new foundry.data.fields.SchemaField(
+    {
+      rank: new foundry.data.fields.StringField({
+        required: true,
+        nullable: false,
+        initial: "rank_0",
+        choices: {
+          rank_0: "ATORIA.Ruleset.Knowledges.Erudition.Language.Rank.Zero",
+          rank_1: "ATORIA.Ruleset.Knowledges.Erudition.Language.Rank.One",
+          rank_2: "ATORIA.Ruleset.Knowledges.Erudition.Language.Rank.Two",
+          rank_3: "ATORIA.Ruleset.Knowledges.Erudition.Language.Rank.Three",
+          rank_4: "ATORIA.Ruleset.Knowledges.Erudition.Language.Rank.Four",
+          rank_5: "ATORIA.Ruleset.Knowledges.Erudition.Language.Rank.Five",
+          rank_6: "ATORIA.Ruleset.Knowledges.Erudition.Language.Rank.Six",
+        },
+        label: "ATORIA.Ruleset.Knowledges.Erudition.Language.Rank.Title",
+      }),
+    },
+    { label: skill_label, required: true, nullable: false },
+  );
+}
+
 export function isSkill(data) {
   const skill_field = skillField("<SkillValidator>", 10);
   return skill_field.validate(data) === undefined;
