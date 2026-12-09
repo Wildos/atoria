@@ -226,6 +226,7 @@ export default class AtoriaRollDialog extends HandlebarsApplicationMixin(
       if (this.data.weapon != undefined) {
         const new_cost = RULESET.general.getCostWeaponAttack(
           this.data.weapon,
+          used_keywords,
           used_perks,
         );
         const new_cost_html =
@@ -309,9 +310,13 @@ export default class AtoriaRollDialog extends HandlebarsApplicationMixin(
           ? undefined
           : utils.ruleset.aiming.type[form_data_obj.aiming_type],
 
-      dos_mod: final_dos_mod,
-      advantage_amount: form_data_obj.advantage_amount ?? 0,
-      disadvantage_amount: form_data_obj.disadvantage_amount ?? 0,
+      dos_mod: (this.#current_skill?.dos_mod ?? 0) + final_dos_mod,
+      advantage_amount:
+        (this.#current_skill?.advantage_amount ?? 0) +
+        (form_data_obj.advantage_amount ?? 0),
+      disadvantage_amount:
+        (this.#current_skill?.disadvantage_amount ?? 0) +
+        (form_data_obj.disadvantage_amount ?? 0),
     };
     let saves_asked = [];
 
@@ -353,6 +358,8 @@ export default class AtoriaRollDialog extends HandlebarsApplicationMixin(
       used_keywords: used_keywords,
       used_supplementaries: used_supplementaries,
       used_perks: used_perks,
+
+      amount_of_roll: form_data_obj.amount_of_roll,
     };
     this.close({ submitted: true });
   }

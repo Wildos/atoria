@@ -5,13 +5,25 @@ export default class AtoriaInteractableChatMessage
     const fields = foundry.data.fields;
     let schema = {};
 
-    schema.forced_title = new fields.StringField({
+    schema.title = new fields.StringField({
       required: false,
-      label: "ATORIA.Model.ForcedTitle",
+      label: "ATORIA.Model.Title",
     });
-    schema.forced_tooltip = new fields.StringField({
+    schema.success_value = new fields.NumberField({
       required: false,
-      label: "ATORIA.Model.ForcedTooltip",
+      nullable: false,
+      integer: true,
+      label: "ATORIA.Model.Success",
+    });
+    schema.mastery = new fields.NumberField({
+      required: false,
+      nullable: false,
+      integer: true,
+      label: "ATORIA.Model.Mastery",
+    });
+    schema.tooltip = new fields.StringField({
+      required: false,
+      label: "ATORIA.Model.Tooltip",
     });
 
     schema.used_perks = new fields.ArrayField(

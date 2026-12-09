@@ -12,7 +12,7 @@
   --atoria-font-color-encumbrance: white;
   --atoria-color-encumbrance-limit: #E79427;
   --atoria-color-encumbrance-over: #cc0000;
-  --atoria-color-luck: #577e32;
+  --atoria-color-luck: #BDBA00;
   --atoria-color-inventory-title: #76a580;
   --atoria-color-modifiable-value: #fef2e0;
   --atoria-color-disabled-value: lightgray;
@@ -122,6 +122,10 @@
 .system-atoria .atoria .atoria-resistance {
   --atoria-color-disabled-value: var(--atoria-color-resistance);
   --disabled-background-color: var(--atoria-color-resistance);
+}
+.system-atoria .atoria .atoria-default-input {
+  --atoria-color-disabled-value: var(--input-background-color);
+  --disabled-background-color: var(--input-background-color);
 }
 .system-atoria label,
 .system-atoria h5,
@@ -538,6 +542,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
+}
+.system-atoria .atoria-skill-display > select {
+  flex: 0;
+  min-width: fit-content;
 }
 .system-atoria .atoria-skill-display,
 .system-atoria .atoria-skill-cat-display {
@@ -1235,6 +1243,10 @@
 .system-atoria .atoria-item-line-display + .atoria-expand-direct-data > .flexrow {
   gap: var(--atoria-rows-gap) var(--atoria-columns-gap);
 }
+.system-atoria .atoria-item-preserve-edit > .atoria-item-edit-area,
+.system-atoria .atoria-item-preserve-edit > .atoria-item-edit-area * {
+  min-width: fit-content;
+}
 .system-atoria .atoria-character-simple-inventory {
   grid-area: char-smpl-inv;
   width: 27em;
@@ -1267,8 +1279,14 @@
 .system-atoria .atoria-keywords .atoria-time-limitation-display {
   flex-wrap: nowrap;
   justify-content: flex-start;
+  /* .atoria-title{
+            min-width: fit-content;
+        } */
 }
-.system-atoria .atoria-keywords .atoria-time-limitation-display * {
+.system-atoria .atoria-keywords .atoria-time-limitation-display > label {
+  text-align: left;
+}
+.system-atoria .atoria-keywords .atoria-time-limitation-display *:not(.atoria-title) {
   flex: 0;
 }
 .system-atoria .atoria-spell-marker::after {
@@ -1528,6 +1546,10 @@
 .system-atoria .atoria-player-action-page > .spell-area {
   margin: 0;
 }
+.system-atoria .atoria-player-keywords-page {
+  grid-area: kwd;
+  max-width: 950px;
+}
 .system-atoria .atoria-player-keywords-page .atoria-keywords-list {
   display: flex;
   flex-direction: column;
@@ -1759,7 +1781,7 @@
 }
 .system-atoria .sheet.non-player-character .window-content {
   display: grid;
-  grid-template-areas: "char-hdr char-hdr " "char-smpl-skl-knw char-smpl-inv ";
+  grid-template-areas: "char-hdr char-hdr " "char-smpl-skl-knw char-smpl-inv " "kwd kwd ";
   grid-template-columns: var(--atoria-skill-width) max-content;
 }
 .system-atoria .sheet.non-player-character .window-content div:not(.colored) > h5,
@@ -2041,6 +2063,9 @@
 }
 .system-atoria .chat-message .atoria .title {
   min-width: fit-content;
+}
+.system-atoria .chat-message .atoria .atoria-alteration-label {
+  color: var(--color-dark-1);
 }
 .system-atoria .chat-message .atoria .result-degree {
   flex: 0;

@@ -403,6 +403,7 @@ export default class AtoriaItem extends Item {
               dos_mod: skill_alteration.dos_mod,
               adv_amount: skill_alteration.adv_amount,
               disadv_amount: skill_alteration.disadv_amount,
+              is_danger: skill_alteration.is_danger,
             };
             return result;
           });
@@ -428,10 +429,28 @@ export default class AtoriaItem extends Item {
     ];
     if (!item_with_time_limitation.includes(this.type)) return [];
     let changelog_messages = [];
+    if (this.type == "weapon" && this.system.keywords.sharpened > 0) {
+      changelog_messages.push(
+        game.i18n.format("ATORIA.Chat_message.Changelog.Regain", {
+          type:
+            this.name +
+            " - " +
+            game.i18n.localize(
+              this.system.schema.fields.keywords.fields.sharpened.label,
+            ),
+          previous: this.system.keywords.sharpened,
+          new: 0,
+        }),
+      );
+      await this.update({
+        "system.keywords.sharpened": 0,
+      });
+    }
     if (this.type != "spell") {
-      if (time_phase_type !== this.system.limitation.regain_type) return [];
+      if (time_phase_type !== this.system.limitation.regain_type)
+        return changelog_messages;
       if (this.system.limitation.usage_left >= this.system.limitation.usage_max)
-        return [];
+        return changelog_messages;
 
       changelog_messages.push(
         game.i18n.format("ATORIA.Chat_message.Changelog.Regain", {
@@ -486,6 +505,7 @@ export default class AtoriaItem extends Item {
     if (this.type == "spell")
       return [
         {
+          mastery: this.system.mastery,
           success: this.system.success,
           critical_success_amount: this.system.critical_success,
           critical_fumble_amount: this.system.critical_fumble,
@@ -539,7 +559,7 @@ export default class AtoriaItem extends Item {
     return this.system.supplementaries_list;
   }
 
-  takeOneSupplementaryUse(supp_id) {
+  async takeOneSupplementaryUse(supp_id) {
     if (this.type != "spell") return;
     let supplementaries_list = this.system.supplementaries_list;
     let supp = supplementaries_list.at(supp_id);
@@ -548,7 +568,7 @@ export default class AtoriaItem extends Item {
     if (supp.limitation.regain_type != "permanent") {
       supp.limitation.usage_left -= 1;
     }
-    this.update({
+    await this.update({
       "system.supplementaries_list": supplementaries_list,
     });
   }
@@ -621,10 +641,6 @@ export default class AtoriaItem extends Item {
           break;
         case "apart":
           forced_martial_type_path = utils.ruleset.character.MARTIAL_APART_PATH;
-          break;
-        case "instrument":
-          forced_martial_type_path =
-            utils.ruleset.character.MARTIAL_INSTRUMENT_PATH;
           break;
       }
 
@@ -785,29 +801,67 @@ export default class AtoriaItem extends Item {
     if (roll_data.success_value != undefined) {
       utils.ruleset.item.applyRollDataRules(this, roll_data);
 
+      roll_data.amount_of_roll = roll_parameters.amount_of_roll;
       let rolls = await utils.create_rolls_with_effect(
         this,
         roll_data,
         effects_data,
         critical_effects_data,
       );
-      let main_roll_is_success = rolls[0].is_success;
+
+      system_data.title = this.name;
+      system_data.success_value = rolls[0]._success_value;
+      system_data.mastery = rolls[0]._mastery;
+      system_data.tooltip = this.descriptive_tooltip;
+      let flavor = `
+            ${rolls[0].adv_disadv_string ? "<span>" + rolls[0].adv_disadv_string + "</span>" : ""}
+
+            ${rolls[0].luck_applied ? "<span>" + game.i18n.localize("ATORIA.Ruleset.Luck") + ": " + rolls[0].luck_applied + "</span>" : ""}
+
+            ${rolls[0].dos_mod ? "<span>" + game.i18n.localize("ATORIA.Chat_message.Dice.Dos") + ": " + rolls[0].dos_mod + "</span>" : ""}
+
+            ${
+              roll_data.aiming_type == undefined
+                ? ""
+                : "<span>" +
+                  game.i18n.localize("ATORIA.Chat_message.Dice.Aiming_type") +
+                  ": " +
+                  game.i18n.localize(roll_data.aiming_type) +
+                  "</span>"
+            }
+
+            ${rolls[0].is_danger ? "<span>" + game.i18n.localize("ATORIA.Chat_message.Dice.Is_Danger") + "</span>" : ""}
+      `;
+      if (!flavor?.trim()) {
+        flavor = undefined;
+      } else {
+        flavor =
+          '<label class="atoria-alteration-label">' + flavor + "</label><hr/>";
+      }
+
+      for (let i = 0; i < (roll_parameters.amount_of_roll ?? 1); i++) {
+        let main_roll_is_success = rolls[i].is_success;
+        let main_roll_is_critical_fumble = rolls[i].is_critical_failure;
+        if (main_roll_is_success || main_roll_is_critical_fumble) {
+          for (let supp of roll_parameters.used_supplementaries) {
+            for (let j = 0; j < supp.cumul; j++) {
+              await this.takeOneSupplementaryUse(supp.id);
+            }
+          }
+        }
+      }
 
       await utils.chat_message_from_roll(
         this,
         roll_parameters.message_mode,
+        flavor,
         rolls,
         system_data,
       );
-      if (main_roll_is_success) {
-        for (let supp of roll_parameters.used_supplementaries) {
-          this.takeOneSupplementaryUse(supp.id);
-        }
-      }
     } else {
       let rolls = await utils.create_simple_effect_rolls(effects_data);
-      system_data.forced_title = this.name;
-      system_data.forced_tooltip = this.descriptive_tooltip;
+      system_data.title = this.name;
+      system_data.tooltip = this.descriptive_tooltip;
       await utils.chat_message_from_non_roll(
         this,
         roll_parameters.message_mode,
@@ -822,20 +876,25 @@ export default class AtoriaItem extends Item {
     }
 
     // Consume resource used
-    for (let keyword of roll_parameters.used_keywords) {
-      this.actor.takeOneKeywordUse(keyword);
-    }
-    for (let perk_item of roll_parameters.used_perks) {
-      perk_item.takeOneLimitationUse();
-    }
 
-    if (["action", "opportunity"].includes(this.type)) {
-      await this.takeOneLimitationUse();
+    for (let i = 0; i < (roll_parameters.amount_of_roll ?? 1); i++) {
+      for (let keyword of roll_parameters.used_keywords) {
+        await this.actor.takeOneKeywordUse(keyword);
+      }
+      for (let perk_item of roll_parameters.used_perks) {
+        await perk_item.takeOneLimitationUse();
+      }
+
+      if (["action", "opportunity"].includes(this.type)) {
+        await this.takeOneLimitationUse();
+      }
     }
 
     this.actor?.update({
       "system.luck":
-        this.actor?.system.luck - roll_parameters.roll_data.luck_applied,
+        this.actor?.system.luck -
+        roll_parameters.roll_data.luck_applied *
+          (roll_parameters.amount_of_roll ?? 1),
     });
 
     // ----------------------------------------

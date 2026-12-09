@@ -13,6 +13,13 @@ export default class AtoriaInventoryItem extends atoria_models.AtoriaItemBase {
         max: utils.ruleset.keywords.max_amount.two_handed,
         label: "ATORIA.Ruleset.Keywords.Two_handed",
       }),
+      sharpened: new fields.NumberField({
+        required: true,
+        initial: 0,
+        min: 0,
+        max: utils.ruleset.keywords.max_amount.sharpened,
+        label: "ATORIA.Ruleset.Keywords.Sharpened",
+      }),
       reach: new fields.NumberField({
         required: true,
         initial: 0,
@@ -197,7 +204,7 @@ export default class AtoriaInventoryItem extends atoria_models.AtoriaItemBase {
       }),
       direct: new fields.NumberField({
         required: true,
-        initial: 0,
+        initial: 1,
         min: 0,
         max: utils.ruleset.keywords.max_amount.direct,
         label: "ATORIA.Ruleset.Keywords.Direct",
@@ -222,6 +229,11 @@ export default class AtoriaInventoryItem extends atoria_models.AtoriaItemBase {
             required: true,
             initial: false,
             label: "ATORIA.Ruleset.Keywords.Preserve.Label",
+          }),
+          trigger: new fields.StringField({
+            required: true,
+            nullable: false,
+            label: "ATORIA.Ruleset.Keywords.Preserve.Trigger",
           }),
           max_amount: new fields.NumberField({
             required: true,
@@ -302,5 +314,22 @@ export default class AtoriaInventoryItem extends atoria_models.AtoriaItemBase {
       atoria_models.helpers.define_skills_alterations_list();
 
     return schema;
+  }
+
+  static migrateData(source, options) {
+    const current_version = game.settings.get(
+      "atoria",
+      "worldLastMigrationVersion",
+    );
+    const version = game.system.version;
+    if (current_version === version) {
+      return super.migrateData(source, options);
+    }
+    if (foundry.utils.isNewerVersion("0.3.42", current_version)) {
+      for (let skill_alt of source.skill_alterations) {
+        skill_alt["is_danger"] = false;
+      }
+    }
+    return super.migrateData(source, options);
   }
 }

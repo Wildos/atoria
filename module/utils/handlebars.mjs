@@ -22,6 +22,7 @@ export const preloadHandlebarsTemplates = async function () {
     "item-actable-modifier-line-display.hbs",
     "item-feature-line-display.hbs",
     "item-effect-line-display.hbs",
+    "item-preserve-edit-display.hbs",
     "coins-display.hbs",
     "skill-display.hbs",
     "skill-cat-display.hbs",
@@ -213,6 +214,10 @@ function _multiplyString(string, amount) {
     repeat_amount = 1;
   }
   return (string.string ?? string).repeat(repeat_amount);
+}
+
+function _concat(string_1, string_2) {
+  return string_1 + string_2;
 }
 
 export const registerHandlebarsHelpers = async function () {

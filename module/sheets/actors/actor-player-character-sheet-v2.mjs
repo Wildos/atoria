@@ -429,16 +429,13 @@ export default class AtoriaActorPlayerCharacterSheetV2 extends AtoriaActorSheetV
       case "character_side_page":
         context.is_active_page = this.tabGroups["primary"] === "character";
 
-        context.is_forced_horizontally = game.settings.get(
-          "atoria",
-          "display_player_sheet_horizontally",
-        );
+        context.is_forced_horizontally = true;
         context.skill_n_knowledge_sorting_list = {
           "system.skills": this.isEditingMode
             ? ["weapon", "physical", "social"]
             : ["physical", "social"],
 
-          "system.skills.weapon": ["contact", "apart", "instrument"],
+          "system.skills.weapon": ["contact", "apart"],
           "system.skills.weapon.contact": [
             "fist_fight",
             "buckler",
@@ -480,7 +477,6 @@ export default class AtoriaActorPlayerCharacterSheetV2 extends AtoriaActorSheetV
             "wand",
             "enchanted",
           ],
-          "system.skills.weapon.instrument": [],
 
           "system.skills.social": [
             "analyse",
@@ -582,7 +578,6 @@ export default class AtoriaActorPlayerCharacterSheetV2 extends AtoriaActorSheetV
             "runic",
             "science",
             "strategy",
-            "symbolism",
             "zoology",
           ],
 
@@ -597,11 +592,10 @@ export default class AtoriaActorPlayerCharacterSheetV2 extends AtoriaActorSheetV
             "geology",
             "mathematic",
           ],
-          "system.knowledges.erudition.strategy": ["battle", "expedition"],
-          "system.knowledges.erudition.symbolism": [
-            "heraldry",
+          "system.knowledges.erudition.strategy": [
+            "battle",
+            "expedition",
             "cartography",
-            "cryptography",
           ],
 
           "system.knowledges.utilitarian": [
@@ -617,6 +611,7 @@ export default class AtoriaActorPlayerCharacterSheetV2 extends AtoriaActorSheetV
           "system.knowledges.utilitarian.song-n-dance": [
             "entertaining",
             "aesthetics",
+            "instrument",
           ],
           "system.knowledges.utilitarian.hunting": ["tracking", "cutting"],
           "system.knowledges.utilitarian.construction": [
@@ -627,6 +622,7 @@ export default class AtoriaActorPlayerCharacterSheetV2 extends AtoriaActorSheetV
           "system.knowledges.utilitarian.theft": [
             "pickpocketing",
             "lock-picking",
+            "cryptography",
           ],
           "system.knowledges.utilitarian.nature": [
             "farming",
@@ -651,7 +647,7 @@ export default class AtoriaActorPlayerCharacterSheetV2 extends AtoriaActorSheetV
             "blood",
             "earth",
           ],
-          "system.knowledges.magic.martial": ["contact", "apart", "instrument"],
+          "system.knowledges.magic.martial": ["contact", "apart"],
 
           "system.knowledges.magic.air": ["dazzling", "breeze", "lightning"],
           "system.knowledges.magic.mental": [
@@ -683,6 +679,10 @@ export default class AtoriaActorPlayerCharacterSheetV2 extends AtoriaActorSheetV
           "system.knowledges.magic.blood": ["sacrifice", "puncture", "drain"],
           "system.knowledges.magic.earth": ["bastion", "telluric", "metallic"],
         };
+
+        context.languages_skills = game.settings
+          .get("atoria", "languages")
+          .map((elem) => "system.knowledges.erudition.language." + elem.id);
 
         context.items = await Promise.all(
           this.actor.items.map(async (i) => {
@@ -765,14 +765,20 @@ export default class AtoriaActorPlayerCharacterSheetV2 extends AtoriaActorSheetV
               case "weapon":
               case "armor":
                 if (!i.system.is_worn) continue;
-                if (i.system.keywords.preserve.active) {
+                if (
+                  i.keywords_recap.has_preserve ||
+                  i.keywords_recap.has_reserve
+                ) {
                   preserve_keyword_items.push(
                     utils.ruleset.item.attackFromWeapon(i),
                   );
                 }
                 break;
               case "kit":
-                if (i.system.keywords.preserve.active) {
+                if (
+                  i.keywords_recap.has_preserve ||
+                  i.keywords_recap.has_reserve
+                ) {
                   preserve_keyword_items.push(
                     utils.ruleset.item.attackFromWeapon(i),
                   );

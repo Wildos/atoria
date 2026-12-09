@@ -47,8 +47,56 @@ export function skillField(skill_label, initial_value, required = true) {
         initial: 0,
         label: "ATORIA.Model.Skill.Modifier.Critical_fumble",
       }),
+
+      dos_mod: new foundry.data.fields.NumberField({
+        required: true,
+        persisted: false,
+        nullable: false,
+        integer: true,
+        initial: 0,
+        label: "ATORIA.Model.Skill_alteration.DoS_mod",
+      }),
+      advantage_amount: new foundry.data.fields.NumberField({
+        required: true,
+        persisted: false,
+        nullable: false,
+        integer: true,
+        initial: 0,
+        label: "ATORIA.Model.Skill_alteration.Advantage_amount",
+      }),
+      disadvantage_amount: new foundry.data.fields.NumberField({
+        required: true,
+        persisted: false,
+        nullable: false,
+        integer: true,
+        initial: 0,
+        label: "ATORIA.Model.Skill_alteration.Disadvantage_amount",
+      }),
     },
     { label: skill_label, required: required, nullable: false },
+  );
+}
+
+export function languageField(skill_label) {
+  return new foundry.data.fields.SchemaField(
+    {
+      rank: new foundry.data.fields.StringField({
+        required: true,
+        nullable: false,
+        initial: "rank_0",
+        choices: {
+          rank_0: "ATORIA.Ruleset.Knowledges.Erudition.Language.Rank.Zero",
+          rank_1: "ATORIA.Ruleset.Knowledges.Erudition.Language.Rank.One",
+          rank_2: "ATORIA.Ruleset.Knowledges.Erudition.Language.Rank.Two",
+          rank_3: "ATORIA.Ruleset.Knowledges.Erudition.Language.Rank.Three",
+          rank_4: "ATORIA.Ruleset.Knowledges.Erudition.Language.Rank.Four",
+          rank_5: "ATORIA.Ruleset.Knowledges.Erudition.Language.Rank.Five",
+          rank_6: "ATORIA.Ruleset.Knowledges.Erudition.Language.Rank.Six",
+        },
+        label: "ATORIA.Ruleset.Knowledges.Erudition.Language.Rank.Title",
+      }),
+    },
+    { label: skill_label, required: true, nullable: false },
   );
 }
 
@@ -330,6 +378,15 @@ export function defineAlteration() {
         },
         { name: "disadvantage_amount" },
       ),
+      is_danger: new fields.BooleanField(
+        {
+          required: true,
+          nullable: false,
+          initial: false,
+          label: "ATORIA.Model.Skill_alteration.Is_danger",
+        },
+        { name: "is_danger" },
+      ),
     },
     {
       required: true,
@@ -381,6 +438,15 @@ export function defineSkillAlteration() {
           label: "ATORIA.Model.Skill_alteration.Disadvantage_amount",
         },
         { name: "disadvantage_amount" },
+      ),
+      is_danger: new fields.BooleanField(
+        {
+          required: false,
+          nullable: false,
+          initial: false,
+          label: "ATORIA.Model.Skill_alteration.Is_danger",
+        },
+        { name: "is_danger" },
       ),
     },
     {

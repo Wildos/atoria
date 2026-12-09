@@ -4,8 +4,10 @@
         display: grid;
         grid-template-areas:
         "char-hdr char-hdr "
-        "char-smpl-skl-knw char-smpl-inv ";
+        "char-smpl-skl-knw char-smpl-inv "
+        "kwd kwd ";
         grid-template-columns: var(--atoria-skill-width) max-content;
+
 
         div:not(.colored) > h5, ul:not(.colored) > h5, div.colored:has(h5) {
                 background-color: #0000ff55;

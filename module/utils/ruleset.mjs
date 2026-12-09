@@ -121,7 +121,7 @@ RULESET["general"] = class GeneralRuleset {
     return new_cost;
   }
 
-  static getCostWeaponAttack(weapon_item, perks_used = []) {
+  static getCostWeaponAttack(weapon_item, keywords_used = [], perks_used = []) {
     const cost_model = default_values.models.helpers.defineCostField();
     let attack_cost = cost_model.getInitialValue();
     attack_cost.time.second_amount = 3;
@@ -129,6 +129,14 @@ RULESET["general"] = class GeneralRuleset {
     const weapon_keywords = weapon_item.system.keywords;
     if (weapon_keywords.two_handed == 1) {
       attack_cost.time.second_amount += 1;
+    }
+
+    for (const keyword_effect of keywords_used) {
+      if (keyword_effect.id == "direct") {
+        let direct_cost = cost_model.getInitialValue();
+        direct_cost.time.second_amount = -1;
+        attack_cost = this.add_cost(attack_cost, direct_cost);
+      }
     }
 
     for (const perk of perks_used) {
@@ -189,11 +197,9 @@ RULESET["character"] = class ActorRuleset {
 
   static MARTIAL_CONTACT_PATH = "system.knowledges.magic.martial.contact";
   static MARTIAL_APART_PATH = "system.knowledges.magic.martial.apart";
-  static MARTIAL_INSTRUMENT_PATH = "system.knowledges.magic.martial.instrument";
 
   static MARTIAL_CONTACT_WEAPON_PATH = "system.skills.weapon.contact";
   static MARTIAL_APART_WEAPON_PATH = "system.skills.weapon.apart";
-  static MARTIAL_INSTRUMENT_WEAPON_PATH = "system.skills.weapon.instrument";
 
   static getSkillsTree(type) {
     switch (type) {
@@ -216,7 +222,7 @@ RULESET["character"] = class ActorRuleset {
             "sturdiness",
           ],
           social: ["analyse", "charisma", "eloquence", "spirit", "trickery"],
-          weapon: ["contact", "apart", "instrument"],
+          weapon: ["contact", "apart"],
         };
       case "player-character":
         return {
@@ -285,7 +291,6 @@ RULESET["character"] = class ActorRuleset {
               "wand",
               "enchanted",
             ],
-            instrument: [],
           },
         };
 
@@ -383,7 +388,6 @@ RULESET["character"] = class ActorRuleset {
             "runic",
             "science",
             "strategy",
-            "symbolism",
             "zoology",
           ],
           utilitarian: [
@@ -435,24 +439,23 @@ RULESET["character"] = class ActorRuleset {
               .map((elem) => elem.id),
             runic: ["enchantment", "inscription", "tattoo"],
             science: ["astronomy", "geology", "mathematic"],
-            strategy: ["battle", "expedition"],
-            symbolism: ["heraldry", "cryptography", "cartography"],
+            strategy: ["battle", "expedition", "cartography"],
             zoology: game.settings
               .get("atoria", "zoologies")
               .map((elem) => elem.id),
           },
           utilitarian: {
-            "song-n-dance": ["entertaining", "aesthetics"],
+            "song-n-dance": ["entertaining", "aesthetics", "instrument"],
             hunting: ["tracking", "cutting"],
             construction: ["masonry", "carpentry"],
             dressage: ["taming", "war"],
-            theft: ["pickpocketing", "lock-picking"],
+            theft: ["pickpocketing", "lock-picking", "cryptography"],
             nature: ["farming", "herbalist", "fungus"],
             fishing: ["bank", "high-sea"],
             transport: ["mounting", "land", "sea"],
           },
           magic: {
-            martial: ["contact", "apart", "instrument"],
+            martial: ["contact", "apart"],
             air: ["dazzling", "breeze", "lightning"],
             mental: ["kinetic", "illusion", "power", "enchanted"],
             druidic: ["astral", "solicitude", "changeforme", "mutation"],
@@ -484,7 +487,6 @@ RULESET["character"] = class ActorRuleset {
           "erudition.runic",
           "erudition.science",
           "erudition.strategy",
-          "erudition.symbolism",
           "erudition.zoology",
 
           "utilitarian.song-n-dance",
@@ -1449,11 +1451,6 @@ RULESET["item"] = class ItemRuleset {
       case "apart":
         return true;
 
-      case "instrument":
-        return item.system.associated_skill.startsWith(
-          RULESET.character.MARTIAL_INSTRUMENT_WEAPON_PATH,
-        );
-
       default:
         return false;
     }
@@ -1513,17 +1510,6 @@ RULESET["item"] = class ItemRuleset {
             );
           }
           skills.push(asso_skill);
-        }
-        break;
-      case "instrument":
-        if (
-          weapon_data.system.associated_skill.startsWith(
-            RULESET.character.MARTIAL_INSTRUMENT_WEAPON_PATH,
-          )
-        ) {
-          skills.push(
-            actor.getSkillFromPath(weapon_data.system.associated_skill),
-          );
         }
         break;
     }
@@ -1699,6 +1685,7 @@ RULESET["keywords"] = {
   },
   max_amount: {
     two_handed: 5,
+    sharpened: 1,
     reach: 5,
     brute: 5,
     deployable: 5,
@@ -1731,6 +1718,7 @@ RULESET["keywords"] = {
   },
   weapon_linked: [
     "two_handed",
+    "sharpened",
     "deployable",
     "smash",
     "throwable",
@@ -1784,45 +1772,209 @@ RULESET["keywords"] = {
     "direct",
   ],
 
+  // "Equip": "Équipé",
+  // "Protect": "Protégé",
+  // "Protection": "Protection",
+  // "Fluxian": "Fluctuant"
   getKeywordsList: function () {
     return [
+      {
+        id: "deployable",
+        is_shown_on_attack: false,
+        initial_levels: [
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Deployable",
+            ),
+            skill_alterations: [],
+            limit_amount: 0,
+          },
+        ],
+        label: "ATORIA.Ruleset.Keywords.Deployable",
+      },
+      {
+        id: "light",
+        is_shown_on_attack: false,
+        initial_levels: [
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Light",
+            ),
+            skill_alterations: [],
+            limit_amount: 0,
+          },
+        ],
+        label: "ATORIA.Ruleset.Keywords.Light",
+      },
+      {
+        id: "heavy",
+        is_shown_on_attack: true,
+        initial_levels: [
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Heavy",
+            ),
+            skill_alterations: [],
+            limit_amount: 0,
+          },
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Heavy+",
+            ),
+            skill_alterations: [],
+            limit_amount: 0,
+          },
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Heavy+",
+            ),
+            skill_alterations: [],
+            limit_amount: 0,
+          },
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Heavy+",
+            ),
+            skill_alterations: [],
+            limit_amount: 0,
+          },
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Heavy+",
+            ),
+            skill_alterations: [],
+            limit_amount: 0,
+          },
+        ],
+        label: "ATORIA.Ruleset.Keywords.Heavy",
+      },
+      {
+        id: "reserve",
+        is_shown_on_attack: false,
+        initial_levels: [
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Reserve",
+            ),
+            skill_alterations: [],
+            limit_amount: 0,
+          },
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Reserve",
+            ),
+            skill_alterations: [],
+            limit_amount: 0,
+          },
+        ],
+        label: "ATORIA.Ruleset.Keywords.Reserve",
+      },
+      {
+        id: "quick",
+        is_shown_on_attack: true,
+        initial_levels: [
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Quick",
+            ),
+            skill_alterations: [],
+            limit_amount: 0,
+          },
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Quick+",
+            ),
+            skill_alterations: [],
+            limit_amount: 0,
+          },
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Quick++",
+            ),
+            skill_alterations: [],
+            limit_amount: 0,
+          },
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Quick++",
+            ),
+            skill_alterations: [],
+            limit_amount: 0,
+          },
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Quick++",
+            ),
+            skill_alterations: [],
+            limit_amount: 0,
+          },
+        ],
+        label: "ATORIA.Ruleset.Keywords.Quick",
+      },
+      {
+        id: "recharge",
+        is_shown_on_attack: false,
+        initial_levels: [
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Recharge",
+            ),
+            skill_alterations: [],
+            limit_amount: 0,
+          },
+        ],
+        label: "ATORIA.Ruleset.Keywords.Recharge",
+      },
+      {
+        id: "somatic",
+        is_shown_on_attack: false,
+        initial_levels: [
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Somatic",
+            ),
+            skill_alterations: [],
+            limit_amount: 0,
+          },
+        ],
+        label: "ATORIA.Ruleset.Keywords.Somatic",
+      },
       {
         id: "two_handed",
         is_shown_on_attack: true,
         initial_levels: [
           {
-            effect:
-              "</i>Attaquer</i> : Coût Seconde +1.</br>\
-            Nécessite deux mains pour Attaquer.</br>\
-            Technique - Coup large : Jusqu'à Cible [+1]. (Non-cumulable avec <b>Allonge</b>)",
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Two_handed",
+            ),
             skill_alterations: [],
             limit_amount: 0,
           },
           {
-            effect:
-              "Nécessite deux mains pour Attaquer.</br>\
-            Technique - Coup large : Jusqu'à Cible [+1]. (Non-cumulable avec <b>Allonge</b>)",
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Two_handed+",
+            ),
             skill_alterations: [],
             limit_amount: 0,
           },
           {
-            effect:
-              "Nécessite deux mains pour Attaquer.</br>\
-            Technique - Coup large : Jusqu'à Cible [+1]. (Non-cumulable avec <b>Allonge</b>)",
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Two_handed+",
+            ),
             skill_alterations: [],
             limit_amount: 0,
           },
           {
-            effect:
-              "Nécessite deux mains pour Attaquer.</br>\
-            Technique - Coup large : Jusqu'à Cible [+1]. (Non-cumulable avec <b>Allonge</b>)",
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Two_handed+",
+            ),
             skill_alterations: [],
             limit_amount: 0,
           },
           {
-            effect:
-              "Nécessite deux mains pour Attaquer.</br>\
-            Technique - Coup large : Jusqu'à Cible [+1]. (Non-cumulable avec <b>Allonge</b>)",
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Two_handed+",
+            ),
             skill_alterations: [],
             limit_amount: 0,
           },
@@ -1830,21 +1982,47 @@ RULESET["keywords"] = {
         label: "ATORIA.Ruleset.Keywords.Two_handed",
       },
       {
+        id: "sharpened",
+        is_shown_on_attack: true,
+        initial_levels: [
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Sharpened",
+            ),
+            skill_alterations: [
+              {
+                associated_skill: RULESET.character.MARTIAL_CONTACT_PATH,
+                dos_mod: 0,
+                adv_amount: 0,
+                disadv_amount: 0,
+              },
+              {
+                associated_skill: RULESET.character.MARTIAL_APART_PATH,
+                dos_mod: 0,
+                adv_amount: 0,
+                disadv_amount: 0,
+              },
+            ],
+            limit_amount: 0,
+          },
+        ],
+        label: "ATORIA.Ruleset.Keywords.Sharpened",
+      },
+      {
         id: "reach",
         is_shown_on_attack: true,
         initial_levels: [
           {
-            effect:
-              "Vous avez l'opportunité <i>Allonge</i>.</br>\
-            Technique - Coup large : Jusqu'à Cible [+1]. (Non-cumulable avec <b>2 mains</b>)",
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Reach",
+            ),
             skill_alterations: [],
             limit_amount: 0,
           },
           {
-            effect:
-              "Vous avez l'opportunité <i>Allonge</i>.</br>\
-            Technique - Coup large : Jusqu'à Cible [+1]. (Non-cumulable avec <b>2 mains</b>)</br>\
-            Vous avez DR Réflexe - Opportunité +1 pour l'opportunité <i>Allonge</i>.",
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Reach+",
+            ),
             skill_alterations: [
               {
                 associated_skill: RULESET.character.OPPORTUNITY_SKILL_PATH,
@@ -1856,10 +2034,9 @@ RULESET["keywords"] = {
             limit_amount: 0,
           },
           {
-            effect:
-              "Vous avez l'opportunité <i>Allonge</i>.</br>\
-            Technique - Coup large : Jusqu'à Cible [+1]. (Non-cumulable avec <b>2 mains</b>)</br>\
-            Vous avez l'avantage Réflexe - Opportunité pour l'opportunité <i>Allonge</i>.",
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Reach++",
+            ),
             skill_alterations: [
               {
                 associated_skill: RULESET.character.OPPORTUNITY_SKILL_PATH,
@@ -1871,10 +2048,9 @@ RULESET["keywords"] = {
             limit_amount: 0,
           },
           {
-            effect:
-              "Vous avez l'opportunité <i>Allonge</i>.</br>\
-            Technique - Coup large : Jusqu'à Cible [+1]. (Non-cumulable avec <b>2 mains</b>)</br>\
-            Vous avez l'avantage Réflexe - Opportunité pour l'opportunité <i>Allonge</i>.",
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Reach++",
+            ),
             skill_alterations: [
               {
                 associated_skill: RULESET.character.OPPORTUNITY_SKILL_PATH,
@@ -1886,10 +2062,9 @@ RULESET["keywords"] = {
             limit_amount: 0,
           },
           {
-            effect:
-              "Vous avez l'opportunité <i>Allonge</i>.</br>\
-            Technique - Coup large : Jusqu'à Cible [+1]. (Non-cumulable avec <b>2 mains</b>)</br>\
-            Vous avez l'avantage Réflexe - Opportunité pour l'opportunité <i>Allonge</i>.",
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Reach++",
+            ),
             skill_alterations: [
               {
                 associated_skill: RULESET.character.OPPORTUNITY_SKILL_PATH,
@@ -1908,37 +2083,37 @@ RULESET["keywords"] = {
         is_shown_on_attack: true,
         initial_levels: [
           {
-            effect:
-              'Lorsque vous infligez Dégât Arme > Minimum, vous avez "Brutal".</br>\
-            Dissipe "Brutal" si votre attaque est esquivée, parée ou si "Préparation".',
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Brute",
+            ),
             skill_alterations: [],
             limit_amount: 0,
           },
           {
-            effect:
-              'Lorsque vous infligez Dégât Arme > Minimum, vous avez "Brutal".</br>\
-            Dissipe "Brutal" si votre attaque est parée ou si "Préparation".',
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Brute+",
+            ),
             skill_alterations: [],
             limit_amount: 0,
           },
           {
-            effect:
-              'Lorsque vous infligez Dégât Arme > Minimum, vous avez "Brutal".</br>\
-            Dissipe "Brutal" si votre attaque est parée".',
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Brute++",
+            ),
             skill_alterations: [],
             limit_amount: 0,
           },
           {
-            effect:
-              'Lorsque vous infligez Dégât Arme > 1, vous avez "Brutal".</br>\
-            Dissipe "Brutal" si votre attaque est parée".',
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Brute+++",
+            ),
             skill_alterations: [],
             limit_amount: 0,
           },
           {
-            effect:
-              'Lorsque vous infligez Dégât Arme > 1, vous avez "Brutal".</br>\
-            Dissipe "Brutal" si votre attaque est parée".',
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Brute++++",
+            ),
             skill_alterations: [],
             limit_amount: 0,
           },
@@ -1946,51 +2121,41 @@ RULESET["keywords"] = {
         label: "ATORIA.Ruleset.Keywords.Brute",
       },
       {
-        id: "deployable",
-        is_shown_on_attack: false,
-        initial_levels: [
-          {
-            effect: "Peut être <i>Déployer</i>.",
-            skill_alterations: [],
-            limit_amount: 0,
-          },
-        ],
-        label: "ATORIA.Ruleset.Keywords.Deployable",
-      },
-      {
         id: "smash",
         is_shown_on_attack: true,
         initial_levels: [
           {
-            effect: "Cible : DR Réflexe - Parade -1",
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Smash",
+            ),
             skill_alterations: [],
             limit_amount: 0,
           },
           {
-            effect:
-              "Cible : DR Réflexe - Parade -1</br>\
-            Parable uniquement avec un bouclier.",
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Smash+",
+            ),
             skill_alterations: [],
             limit_amount: 0,
           },
           {
-            effect:
-              "Cible : Désavantage Réflexe - Parade</br>\
-            Parable uniquement avec un bouclier.",
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Smash++",
+            ),
             skill_alterations: [],
             limit_amount: 0,
           },
           {
-            effect:
-              "Cible : Désavantage Réflexe - Parade</br>\
-            Parable uniquement avec un bouclier.",
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Smash++",
+            ),
             skill_alterations: [],
             limit_amount: 0,
           },
           {
-            effect:
-              "Cible : Désavantage Réflexe - Parade</br>\
-            Parable uniquement avec un bouclier.",
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Smash++",
+            ),
             skill_alterations: [],
             limit_amount: 0,
           },
@@ -2002,7 +2167,9 @@ RULESET["keywords"] = {
         is_shown_on_attack: false,
         initial_levels: [
           {
-            effect: "Attaque subit au corps à corps : DR Réflexe - Parade +1",
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Guard",
+            ),
             skill_alterations: [
               {
                 associated_skill: RULESET.character.PARRY_SKILL_PATH,
@@ -2014,9 +2181,9 @@ RULESET["keywords"] = {
             limit_amount: 0,
           },
           {
-            effect:
-              "Attaque subit au corps à corps : DR Réflexe - Parade +1</br>\
-            DR Réflexe - Parade avec différence < 2 : Armure +1 contre l'attaque",
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Guard+",
+            ),
             skill_alterations: [
               {
                 associated_skill: RULESET.character.PARRY_SKILL_PATH,
@@ -2028,9 +2195,9 @@ RULESET["keywords"] = {
             limit_amount: 0,
           },
           {
-            effect:
-              "Attaque subit : DR Réflexe - Parade +1</br>\
-            DR Réflexe - Parade avec différence < 2 : Armure +1 contre l'attaque",
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Guard++",
+            ),
             skill_alterations: [
               {
                 associated_skill: RULESET.character.PARRY_SKILL_PATH,
@@ -2042,9 +2209,9 @@ RULESET["keywords"] = {
             limit_amount: 0,
           },
           {
-            effect:
-              "Attaque subit : DR Réflexe - Parade +1</br>\
-            DR Réflexe - Parade avec différence < 4 : Armure +1 contre l'attaque",
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Guard+++",
+            ),
             skill_alterations: [
               {
                 associated_skill: RULESET.character.PARRY_SKILL_PATH,
@@ -2056,9 +2223,9 @@ RULESET["keywords"] = {
             limit_amount: 0,
           },
           {
-            effect:
-              "Attaque subit : DR Réflexe - Parade +1</br>\
-            DR Réflexe - Parade : Armure +1 contre l'attaque",
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Guard++++",
+            ),
             skill_alterations: [
               {
                 associated_skill: RULESET.character.PARRY_SKILL_PATH,
@@ -2073,150 +2240,41 @@ RULESET["keywords"] = {
         label: "ATORIA.Ruleset.Keywords.Guard",
       },
       {
-        id: "throwable",
-        is_shown_on_attack: true,
-        initial_levels: [
-          {
-            effect: "DR Distant +1.",
-            skill_alterations: [
-              {
-                associated_skill: RULESET.character.MARTIAL_APART_PATH,
-                dos_mod: 1,
-                adv_amount: 0,
-                disadv_amount: 0,
-              },
-            ],
-            limit_amount: 0,
-          },
-          {
-            effect: "DR Distant +2.",
-            skill_alterations: [
-              {
-                associated_skill: RULESET.character.MARTIAL_APART_PATH,
-                dos_mod: 2,
-                adv_amount: 0,
-                disadv_amount: 0,
-              },
-            ],
-            limit_amount: 0,
-          },
-          {
-            effect: "DR Distant +2.",
-            skill_alterations: [
-              {
-                associated_skill: RULESET.character.MARTIAL_APART_PATH,
-                dos_mod: 2,
-                adv_amount: 0,
-                disadv_amount: 0,
-              },
-            ],
-            limit_amount: 0,
-          },
-          {
-            effect: "DR Distant +2.",
-            skill_alterations: [
-              {
-                associated_skill: RULESET.character.MARTIAL_APART_PATH,
-                dos_mod: 2,
-                adv_amount: 0,
-                disadv_amount: 0,
-              },
-            ],
-            limit_amount: 0,
-          },
-          {
-            effect: "DR Distant +2.",
-            skill_alterations: [
-              {
-                associated_skill: RULESET.character.MARTIAL_APART_PATH,
-                dos_mod: 2,
-                adv_amount: 0,
-                disadv_amount: 0,
-              },
-            ],
-            limit_amount: 0,
-          },
-        ],
-        label: "ATORIA.Ruleset.Keywords.Throwable",
-      },
-      {
-        id: "light",
-        is_shown_on_attack: false,
-        initial_levels: [
-          {
-            effect: "Peut être utilisé en main secondaire.",
-            skill_alterations: [],
-            limit_amount: 0,
-          },
-        ],
-        label: "ATORIA.Ruleset.Keywords.Light",
-      },
-      {
-        id: "heavy",
-        is_shown_on_attack: true,
-        initial_levels: [
-          {
-            effect: "<i>Dégainer</i> : Coût Seconde +1",
-            skill_alterations: [],
-            limit_amount: 0,
-          },
-          {
-            effect: "<i>Dégainer</i> : Coût Seconde +2",
-            skill_alterations: [],
-            limit_amount: 0,
-          },
-          {
-            effect: "<i>Dégainer</i> : Coût Seconde +2",
-            skill_alterations: [],
-            limit_amount: 0,
-          },
-          {
-            effect: "<i>Dégainer</i> : Coût Seconde +2",
-            skill_alterations: [],
-            limit_amount: 0,
-          },
-          {
-            effect: "<i>Dégainer</i> : Coût Seconde +2",
-            skill_alterations: [],
-            limit_amount: 0,
-          },
-        ],
-        label: "ATORIA.Ruleset.Keywords.Heavy",
-      },
-      {
         id: "penetrating",
         is_shown_on_attack: true,
         initial_levels: [
           {
-            effect: "Pénétration +1",
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Penetrating",
+            ),
             skill_alterations: [],
             limit_amount: 0,
           },
           {
-            effect:
-              "Pénétration +1</br>\
-            Viser : Pénétration +1",
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Penetrating+",
+            ),
             skill_alterations: [],
             limit_amount: 0,
           },
           {
-            effect:
-              "Pénétration +1</br>\
-            Viser : Pénétration +1",
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Penetrating+",
+            ),
             skill_alterations: [],
             limit_amount: 0,
           },
           {
-            effect:
-              "Pénétration +1</br>\
-            Viser : Pénétration +1",
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Penetrating+",
+            ),
             skill_alterations: [],
             limit_amount: 0,
           },
           {
-            effect:
-              "Pénétration +1</br>\
-            Viser : Pénétration +1",
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Penetrating+",
+            ),
             skill_alterations: [],
             limit_amount: 0,
           },
@@ -2228,7 +2286,9 @@ RULESET["keywords"] = {
         is_shown_on_attack: true,
         initial_levels: [
           {
-            effect: "Peut avoir deux mains pour <i>Attaquer</i> : Dégât +1",
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Versatile",
+            ),
             skill_alterations: [
               {
                 associated_skill: RULESET.character.MARTIAL_CONTACT_PATH,
@@ -2246,7 +2306,9 @@ RULESET["keywords"] = {
             limit_amount: 0,
           },
           {
-            effect: "Peut avoir deux mains pour <i>Attaquer</i> : Dégât +1",
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Versatile",
+            ),
             skill_alterations: [
               {
                 associated_skill: RULESET.character.MARTIAL_CONTACT_PATH,
@@ -2264,7 +2326,9 @@ RULESET["keywords"] = {
             limit_amount: 0,
           },
           {
-            effect: "Peut avoir deux mains pour <i>Attaquer</i> : Dégât +1",
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Versatile",
+            ),
             skill_alterations: [
               {
                 associated_skill: RULESET.character.MARTIAL_CONTACT_PATH,
@@ -2282,7 +2346,9 @@ RULESET["keywords"] = {
             limit_amount: 0,
           },
           {
-            effect: "Peut avoir deux mains pour <i>Attaquer</i> : Dégât +1",
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Versatile",
+            ),
             skill_alterations: [
               {
                 associated_skill: RULESET.character.MARTIAL_CONTACT_PATH,
@@ -2300,7 +2366,9 @@ RULESET["keywords"] = {
             limit_amount: 0,
           },
           {
-            effect: "Peut avoir deux mains pour <i>Attaquer</i> : Dégât +1",
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Versatile",
+            ),
             skill_alterations: [
               {
                 associated_skill: RULESET.character.MARTIAL_CONTACT_PATH,
@@ -2321,109 +2389,411 @@ RULESET["keywords"] = {
         label: "ATORIA.Ruleset.Keywords.Versatile",
       },
       {
-        id: "quick",
+        id: "throwable",
         is_shown_on_attack: true,
         initial_levels: [
           {
-            effect: "<i>Dégainer</i> : Coût Seconde -1",
-            skill_alterations: [],
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Throwable",
+            ),
+            skill_alterations: [
+              {
+                associated_skill: RULESET.character.MARTIAL_APART_PATH,
+                dos_mod: 1,
+                adv_amount: 0,
+                disadv_amount: 0,
+              },
+            ],
             limit_amount: 0,
           },
           {
-            effect:
-              "<i>Dégainer</i> : Coût Seconde -1</br>\
-            Vous pouvez utiliser une technique le tour où vous dégainez ou récupérez votre arme.",
-            skill_alterations: [],
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Throwable+",
+            ),
+            skill_alterations: [
+              {
+                associated_skill: RULESET.character.MARTIAL_APART_PATH,
+                dos_mod: 2,
+                adv_amount: 0,
+                disadv_amount: 0,
+              },
+            ],
             limit_amount: 0,
           },
           {
-            effect:
-              "<i>Dégainer</i> : Coût Seconde -2</br>\
-            Vous pouvez utiliser une technique le tour où vous dégainez ou récupérez votre arme.",
-            skill_alterations: [],
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Throwable+",
+            ),
+            skill_alterations: [
+              {
+                associated_skill: RULESET.character.MARTIAL_APART_PATH,
+                dos_mod: 2,
+                adv_amount: 0,
+                disadv_amount: 0,
+              },
+            ],
             limit_amount: 0,
           },
           {
-            effect:
-              "<i>Dégainer</i> : Coût Seconde -2</br>\
-            Vous pouvez utiliser une technique le tour où vous dégainez ou récupérez votre arme.",
-            skill_alterations: [],
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Throwable+",
+            ),
+            skill_alterations: [
+              {
+                associated_skill: RULESET.character.MARTIAL_APART_PATH,
+                dos_mod: 2,
+                adv_amount: 0,
+                disadv_amount: 0,
+              },
+            ],
             limit_amount: 0,
           },
           {
-            effect:
-              "<i>Dégainer</i> : Coût Seconde -2</br>\
-            Vous pouvez utiliser une technique le tour où vous dégainez ou récupérez votre arme.",
-            skill_alterations: [],
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Throwable+",
+            ),
+            skill_alterations: [
+              {
+                associated_skill: RULESET.character.MARTIAL_APART_PATH,
+                dos_mod: 2,
+                adv_amount: 0,
+                disadv_amount: 0,
+              },
+            ],
             limit_amount: 0,
           },
         ],
-        label: "ATORIA.Ruleset.Keywords.Quick",
-      },
-      {
-        id: "recharge",
-        is_shown_on_attack: false,
-        initial_levels: [
-          {
-            effect: "Nécessite <i>Recharger</i> après chaque attaque.",
-            skill_alterations: [],
-            limit_amount: 0,
-          },
-        ],
-        label: "ATORIA.Ruleset.Keywords.Recharge",
-      },
-      {
-        id: "somatic",
-        is_shown_on_attack: false,
-        initial_levels: [
-          {
-            effect:
-              "Les mains sur l'objet sont considérées comme libres pour les Composantes - Somatiques.",
-            skill_alterations: [],
-            limit_amount: 0,
-          },
-        ],
-        label: "ATORIA.Ruleset.Keywords.Somatic",
-      },
-      {
-        id: "reserve",
-        is_shown_on_attack: false,
-        initial_levels: [
-          {
-            effect:
-              "Peut contenir jusqu'à X mana.</br>\
-            Lors d'un repos, vous pouvez dépenser du mana pour le remplir.",
-            skill_alterations: [],
-            limit_amount: 0,
-          },
-          {
-            effect:
-              "Peut contenir jusqu'à X mana.</br>\
-            Lors d'un repos, vous pouvez dépenser du mana pour le remplir.",
-            skill_alterations: [],
-            limit_amount: 0,
-          },
-        ],
-        label: "ATORIA.Ruleset.Keywords.Reserve",
+        label: "ATORIA.Ruleset.Keywords.Throwable",
       },
       {
         id: "sly",
         is_shown_on_attack: true,
         initial_levels: [
           {
-            effect:
-              'Surprise : Dégât maximum +*X, ignore l\'armure et applique "Saignement".',
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Sly",
+            ),
             skill_alterations: [],
             limit_amount: 0,
           },
           {
-            effect:
-              'Surprise : Dégât maximum +*X, ignore l\'armure et applique "Saignement".',
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Sly",
+            ),
             skill_alterations: [],
             limit_amount: 0,
           },
         ],
         label: "ATORIA.Ruleset.Keywords.Sly",
+      },
+      {
+        id: "direct",
+        is_shown_on_attack: false,
+        initial_levels: [
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Direct",
+            ),
+            skill_alterations: [],
+            limit_amount: 1,
+          },
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Direct",
+            ),
+            skill_alterations: [],
+            limit_amount: 1,
+          },
+        ],
+        label: "ATORIA.Ruleset.Keywords.Direct",
+      },
+      // ------
+      {
+        id: "gruff",
+        is_shown_on_attack: false,
+        initial_levels: [
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Gruff",
+            ),
+            skill_alterations: [
+              {
+                associated_skill: RULESET.character.FORCE_SKILL_PATH,
+                dos_mod: 1,
+                adv_amount: 0,
+                disadv_amount: 0,
+              },
+            ],
+            limit_amount: 1,
+          },
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Gruff+",
+            ),
+            skill_alterations: [
+              {
+                associated_skill: RULESET.character.FORCE_SKILL_PATH,
+                dos_mod: 1,
+                adv_amount: 0,
+                disadv_amount: 0,
+              },
+            ],
+            limit_amount: 1,
+          },
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Gruff++",
+            ),
+            skill_alterations: [
+              {
+                associated_skill: RULESET.character.FORCE_SKILL_PATH,
+                dos_mod: 1,
+                adv_amount: 0,
+                disadv_amount: 0,
+              },
+            ],
+            limit_amount: 1,
+          },
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Gruff+++",
+            ),
+            skill_alterations: [
+              {
+                associated_skill: RULESET.character.FORCE_SKILL_PATH,
+                dos_mod: 1,
+                adv_amount: 0,
+                disadv_amount: 0,
+              },
+            ],
+            limit_amount: 2,
+          },
+        ],
+        label: "ATORIA.Ruleset.Keywords.Gruff",
+      },
+      {
+        id: "tough",
+        is_shown_on_attack: false,
+        initial_levels: [
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Tough",
+            ),
+            skill_alterations: [],
+            limit_amount: 1,
+          },
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Tough+",
+            ),
+            skill_alterations: [],
+            limit_amount: 2,
+          },
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Tough++",
+            ),
+            skill_alterations: [],
+            limit_amount: 3,
+          },
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Tough+++",
+            ),
+            skill_alterations: [],
+            limit_amount: 5,
+          },
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Tough++++",
+            ),
+            skill_alterations: [],
+            limit_amount: 7,
+          },
+        ],
+        label: "ATORIA.Ruleset.Keywords.Tough",
+      },
+      {
+        id: "grip",
+        is_shown_on_attack: false,
+        initial_levels: [
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Grip",
+            ),
+            skill_alterations: [
+              {
+                associated_skill: RULESET.character.TENACITY_SKILL_PATH,
+                dos_mod: 1,
+                adv_amount: 0,
+                disadv_amount: 0,
+              },
+            ],
+            limit_amount: 1,
+          },
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Grip+",
+            ),
+            skill_alterations: [
+              {
+                associated_skill: RULESET.character.TENACITY_SKILL_PATH,
+                dos_mod: 0,
+                adv_amount: 1,
+                disadv_amount: 0,
+              },
+            ],
+            limit_amount: 1,
+          },
+        ],
+        label: "ATORIA.Ruleset.Keywords.Grip",
+      },
+      {
+        id: "resistant",
+        is_shown_on_attack: false,
+        initial_levels: [
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Resistant",
+            ),
+            skill_alterations: [],
+            limit_amount: 1,
+          },
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Resistant+",
+            ),
+            skill_alterations: [],
+            limit_amount: 1,
+          },
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Resistant++",
+            ),
+            skill_alterations: [],
+            limit_amount: 1,
+          },
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Resistant+++",
+            ),
+            skill_alterations: [],
+            limit_amount: 1,
+          },
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Resistant++++",
+            ),
+            skill_alterations: [],
+            limit_amount: 2,
+          },
+        ],
+        label: "ATORIA.Ruleset.Keywords.Resistant",
+      },
+      {
+        id: "sturdy",
+        is_shown_on_attack: false,
+        initial_levels: [
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Sturdy",
+            ),
+            skill_alterations: [],
+            limit_amount: 1,
+          },
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Sturdy+",
+            ),
+            skill_alterations: [],
+            limit_amount: 1,
+          },
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Sturdy++",
+            ),
+            skill_alterations: [],
+            limit_amount: 1,
+          },
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Sturdy+++",
+            ),
+            skill_alterations: [],
+            limit_amount: 1,
+          },
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Sturdy++++",
+            ),
+            skill_alterations: [],
+            limit_amount: 2,
+          },
+        ],
+        label: "ATORIA.Ruleset.Keywords.Sturdy",
+      },
+      {
+        id: "stable",
+        is_shown_on_attack: false,
+        initial_levels: [
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Stable",
+            ),
+            skill_alterations: [
+              {
+                associated_skill: RULESET.character.TENACITY_SKILL_PATH,
+                dos_mod: 1,
+                adv_amount: 0,
+                disadv_amount: 0,
+              },
+            ],
+            limit_amount: 1,
+          },
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Stable+",
+            ),
+            skill_alterations: [
+              {
+                associated_skill: RULESET.character.TENACITY_SKILL_PATH,
+                dos_mod: 1,
+                adv_amount: 0,
+                disadv_amount: 0,
+              },
+            ],
+            limit_amount: 1,
+          },
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Stable++",
+            ),
+            skill_alterations: [
+              {
+                associated_skill: RULESET.character.TENACITY_SKILL_PATH,
+                dos_mod: 1,
+                adv_amount: 0,
+                disadv_amount: 0,
+              },
+            ],
+            limit_amount: 1,
+          },
+          {
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Stable+++",
+            ),
+            skill_alterations: [
+              {
+                associated_skill: RULESET.character.TENACITY_SKILL_PATH,
+                dos_mod: 1,
+                adv_amount: 0,
+                disadv_amount: 0,
+              },
+            ],
+            limit_amount: 2,
+          },
+        ],
+        label: "ATORIA.Ruleset.Keywords.Stable",
       },
       // ---
       {
@@ -2431,7 +2801,9 @@ RULESET["keywords"] = {
         is_shown_on_attack: false,
         initial_levels: [
           {
-            effect: "DR Discrétion - Silence / Furtivité -1 en déplacement.",
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Noisy",
+            ),
             skill_alterations: [
               {
                 associated_skill: RULESET.character.SILENCE_SKILL_PATH,
@@ -2449,8 +2821,9 @@ RULESET["keywords"] = {
             limit_amount: 0,
           },
           {
-            effect:
-              "Désavantage Discrétion - Silence / Furtivité en déplacement.",
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Noisy+",
+            ),
             skill_alterations: [
               {
                 associated_skill: RULESET.character.SILENCE_SKILL_PATH,
@@ -2468,8 +2841,9 @@ RULESET["keywords"] = {
             limit_amount: 0,
           },
           {
-            effect:
-              "Désavantage DR Discrétion - Silence / Furtivité -1 en déplacement.",
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Noisy++",
+            ),
             skill_alterations: [
               {
                 associated_skill: RULESET.character.SILENCE_SKILL_PATH,
@@ -2487,8 +2861,9 @@ RULESET["keywords"] = {
             limit_amount: 0,
           },
           {
-            effect:
-              "Désavantage DR Discrétion - Silence / Furtivité -1 en déplacement.",
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Noisy++",
+            ),
             skill_alterations: [
               {
                 associated_skill: RULESET.character.SILENCE_SKILL_PATH,
@@ -2506,8 +2881,9 @@ RULESET["keywords"] = {
             limit_amount: 0,
           },
           {
-            effect:
-              "Désavantage DR Discrétion - Silence / Furtivité -1 en déplacement.",
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Noisy++",
+            ),
             skill_alterations: [
               {
                 associated_skill: RULESET.character.SILENCE_SKILL_PATH,
@@ -2532,12 +2908,16 @@ RULESET["keywords"] = {
         is_shown_on_attack: false,
         initial_levels: [
           {
-            effect: "[[-1]]{initiative}",
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Obstruct",
+            ),
             skill_alterations: [],
             limit_amount: 0,
           },
           {
-            effect: "[[-1d2]]{initiative}",
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Obstruct",
+            ),
             skill_alterations: [],
             limit_amount: 0,
           },
@@ -2549,7 +2929,9 @@ RULESET["keywords"] = {
         is_shown_on_attack: false,
         initial_levels: [
           {
-            effect: "DR Perception -1",
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Restrictive",
+            ),
             skill_alterations: [
               {
                 associated_skill: RULESET.character.SIGHT_PERCEPTION_SKILL_PATH,
@@ -2596,355 +2978,19 @@ RULESET["keywords"] = {
         ],
         label: "ATORIA.Ruleset.Keywords.Restrictive",
       },
-      // --------------------------------
-      {
-        id: "gruff",
-        is_shown_on_attack: false,
-        initial_levels: [
-          {
-            effect: "<i>Bousculer</i> : DR Robustesse - Force +1",
-            skill_alterations: [
-              {
-                associated_skill: RULESET.character.FORCE_SKILL_PATH,
-                dos_mod: 1,
-                adv_amount: 0,
-                disadv_amount: 0,
-              },
-            ],
-            limit_amount: 1,
-          },
-          {
-            effect:
-              "<i>Bousculer</i> : DR Robustesse - Force +1</br>\
-            Cible : Initiative -1",
-            skill_alterations: [
-              {
-                associated_skill: RULESET.character.FORCE_SKILL_PATH,
-                dos_mod: 1,
-                adv_amount: 0,
-                disadv_amount: 0,
-              },
-            ],
-            limit_amount: 1,
-          },
-          {
-            effect:
-              "<i>Bousculer</i> : DR Robustesse - Force +1</br>\
-            Coût Vigueur -1</br>\
-            Cible : Initiative -1",
-            skill_alterations: [
-              {
-                associated_skill: RULESET.character.FORCE_SKILL_PATH,
-                dos_mod: 1,
-                adv_amount: 0,
-                disadv_amount: 0,
-              },
-            ],
-            limit_amount: 1,
-          },
-          {
-            effect:
-              "<i>Bousculer</i> : DR Robustesse - Force +1</br>\
-            Coût Vigueur -1</br>\
-            Cible : Initiative -1",
-            skill_alterations: [
-              {
-                associated_skill: RULESET.character.FORCE_SKILL_PATH,
-                dos_mod: 1,
-                adv_amount: 0,
-                disadv_amount: 0,
-              },
-            ],
-            limit_amount: 2,
-          },
-        ],
-        label: "ATORIA.Ruleset.Keywords.Gruff",
-      },
-      {
-        id: "tough",
-        is_shown_on_attack: false,
-        initial_levels: [
-          {
-            effect: 'Ignore 1 effet "Saignement"',
-            skill_alterations: [],
-            limit_amount: 1,
-          },
-          {
-            effect: 'Ignore 1 effet "Saignement"',
-            skill_alterations: [],
-            limit_amount: 2,
-          },
-          {
-            effect: 'Ignore 1 effet "Saignement"',
-            skill_alterations: [],
-            limit_amount: 3,
-          },
-          {
-            effect: 'Ignore 1 effet "Saignement"',
-            skill_alterations: [],
-            limit_amount: 5,
-          },
-          {
-            effect: 'Ignore 1 effet "Saignement"',
-            skill_alterations: [],
-            limit_amount: 7,
-          },
-        ],
-        label: "ATORIA.Ruleset.Keywords.Tough",
-      },
-      {
-        id: "grip",
-        is_shown_on_attack: false,
-        initial_levels: [
-          {
-            effect: "DR Robustesse - Ténacité +1 contre <i>Lâcher</i>",
-            skill_alterations: [
-              {
-                associated_skill: RULESET.character.TENACITY_SKILL_PATH,
-                dos_mod: 1,
-                adv_amount: 0,
-                disadv_amount: 0,
-              },
-            ],
-            limit_amount: 1,
-          },
-          {
-            effect: "Avantage Robustesse - Ténacité contre <i>Lâcher</i>",
-            skill_alterations: [
-              {
-                associated_skill: RULESET.character.TENACITY_SKILL_PATH,
-                dos_mod: 0,
-                adv_amount: 1,
-                disadv_amount: 0,
-              },
-            ],
-            limit_amount: 1,
-          },
-          {
-            effect:
-              "Avantage Robustesse - Ténacité contre <i>Lâcher</i></br>\
-            Viser : DR Arme +1",
-            skill_alterations: [
-              {
-                associated_skill: RULESET.character.TENACITY_SKILL_PATH,
-                dos_mod: 0,
-                adv_amount: 1,
-                disadv_amount: 0,
-              },
-              {
-                associated_skill: RULESET.character.MARTIAL_CONTACT_PATH,
-                dos_mod: 1,
-                adv_amount: 0,
-                disadv_amount: 0,
-              },
-              {
-                associated_skill: RULESET.character.MARTIAL_APART_PATH,
-                dos_mod: 1,
-                adv_amount: 0,
-                disadv_amount: 0,
-              },
-            ],
-            limit_amount: 1,
-          },
-          {
-            effect:
-              "Avantage Robustesse - Ténacité contre <i>Lâcher</i></br>\
-            DR Arme +1",
-            skill_alterations: [
-              {
-                associated_skill: RULESET.character.TENACITY_SKILL_PATH,
-                dos_mod: 0,
-                adv_amount: 1,
-                disadv_amount: 0,
-              },
-              {
-                associated_skill: RULESET.character.MARTIAL_CONTACT_PATH,
-                dos_mod: 1,
-                adv_amount: 0,
-                disadv_amount: 0,
-              },
-              {
-                associated_skill: RULESET.character.MARTIAL_APART_PATH,
-                dos_mod: 1,
-                adv_amount: 0,
-                disadv_amount: 0,
-              },
-            ],
-            limit_amount: 1,
-          },
-        ],
-        label: "ATORIA.Ruleset.Keywords.Grip",
-      },
-      {
-        id: "resistant",
-        is_shown_on_attack: false,
-        initial_levels: [
-          {
-            effect:
-              "Attaquant : Dégât > 8</br>\
-            Vous : Résistance +1 contre l'attaque.",
-            skill_alterations: [],
-            limit_amount: 1,
-          },
-          {
-            effect:
-              "Attaquant : Dégât > 7</br>\
-            Vous : Résistance +1 contre l'attaque.",
-            skill_alterations: [],
-            limit_amount: 1,
-          },
-          {
-            effect:
-              "Attaquant : Dégât > 6</br>\
-            Vous : Résistance +1 contre l'attaque.",
-            skill_alterations: [],
-            limit_amount: 1,
-          },
-          {
-            effect:
-              "Attaquant : Dégât > 5</br>\
-            Vous : Résistance +1 contre l'attaque.",
-            skill_alterations: [],
-            limit_amount: 1,
-          },
-          {
-            effect:
-              "Attaquant : Dégât > 5</br>\
-            Vous : Résistance +1 contre l'attaque.",
-            skill_alterations: [],
-            limit_amount: 2,
-          },
-        ],
-        label: "ATORIA.Ruleset.Keywords.Resistant",
-      },
-      {
-        id: "sturdy",
-        is_shown_on_attack: false,
-        initial_levels: [
-          {
-            effect:
-              "Attaquant : Dégât > 8</br>\
-            Vous : Armure +1 contre l'attaque.",
-            skill_alterations: [],
-            limit_amount: 1,
-          },
-          {
-            effect:
-              "Attaquant : Dégât > 7</br>\
-            Vous : Armure +1 contre l'attaque.",
-            skill_alterations: [],
-            limit_amount: 1,
-          },
-          {
-            effect:
-              "Attaquant : Dégât > 6</br>\
-            Vous : Armure +1 contre l'attaque.",
-            skill_alterations: [],
-            limit_amount: 1,
-          },
-          {
-            effect:
-              "Attaquant : Dégât > 5</br>\
-            Vous : Armure +1 contre l'attaque.",
-            skill_alterations: [],
-            limit_amount: 1,
-          },
-          {
-            effect:
-              "Attaquant : Dégât > 5</br>\
-            Vous : Armure +1 contre l'attaque.",
-            skill_alterations: [],
-            limit_amount: 2,
-          },
-        ],
-        label: "ATORIA.Ruleset.Keywords.Sturdy",
-      },
-      {
-        id: "stable",
-        is_shown_on_attack: false,
-        initial_levels: [
-          {
-            effect: "Repousse : Vous : DR Robustesse - Ténacité +1.",
-            skill_alterations: [
-              {
-                associated_skill: RULESET.character.TENACITY_SKILL_PATH,
-                dos_mod: 1,
-                adv_amount: 0,
-                disadv_amount: 0,
-              },
-            ],
-            limit_amount: 1,
-          },
-          {
-            effect: "Pousse : Vous : DR Robustesse - Ténacité +1.",
-            skill_alterations: [
-              {
-                associated_skill: RULESET.character.TENACITY_SKILL_PATH,
-                dos_mod: 1,
-                adv_amount: 0,
-                disadv_amount: 0,
-              },
-            ],
-            limit_amount: 1,
-          },
-          {
-            effect: "Déplacement forcé : Vous : DR Robustesse - Ténacité +1.",
-            skill_alterations: [
-              {
-                associated_skill: RULESET.character.TENACITY_SKILL_PATH,
-                dos_mod: 1,
-                adv_amount: 0,
-                disadv_amount: 0,
-              },
-            ],
-            limit_amount: 1,
-          },
-          {
-            effect: "Déplacement forcé : Vous : DR Robustesse - Ténacité +1.",
-            skill_alterations: [
-              {
-                associated_skill: RULESET.character.TENACITY_SKILL_PATH,
-                dos_mod: 1,
-                adv_amount: 0,
-                disadv_amount: 0,
-              },
-            ],
-            limit_amount: 2,
-          },
-        ],
-        label: "ATORIA.Ruleset.Keywords.Stable",
-      },
-      {
-        id: "direct",
-        is_shown_on_attack: false,
-        initial_levels: [
-          {
-            effect: "Attaquer avec X : Coût Seconde -1.",
-            skill_alterations: [],
-            limit_amount: 1,
-          },
-          {
-            effect: "Attaquer avec X : Coût Seconde -1.",
-            skill_alterations: [],
-            limit_amount: 1,
-          },
-        ],
-        label: "ATORIA.Ruleset.Keywords.Direct",
-      },
       {
         id: "preserve",
         is_shown_on_attack: false,
         initial_levels: [
           {
-            effect:
-              "Peut contenir jusqu'à X d'une ressource qui augmente de Y.</br>\
-            Peut être utilisée pour payer le coût d'une réussite de sort.</br>\
-            5 endurance sont considérés comme une seule quantité X.",
+            effect: game.i18n.localize(
+              "ATORIA.Ruleset.Keywords_description.Preserve",
+            ),
             skill_alterations: [],
             limit_amount: 0,
           },
         ],
-        label: "ATORIA.Ruleset.Keywords.Preserve",
+        label: "ATORIA.Ruleset.Keywords.Preserve.Label",
       },
     ];
   },
@@ -3233,22 +3279,10 @@ RULESET["actable"] = {
 
 RULESET["status_effects"] = [
   {
-    id: "sharpened",
-    name: "ATORIA.Ruleset.Status_effect.Sharpened.Label",
-    img: "systems/atoria/imgs/sparkling-sabre.svg",
-    description: "ATORIA.Ruleset.Status_effect.Sharpened.Description",
-  },
-  {
     id: "hungry",
     name: "ATORIA.Ruleset.Status_effect.Hungry.Label",
     img: "systems/atoria/imgs/meat.svg",
     description: "ATORIA.Ruleset.Status_effect.Hungry.Description",
-  },
-  {
-    id: "dehydrated",
-    name: "ATORIA.Ruleset.Status_effect.Dehydrated.Label",
-    img: "systems/atoria/imgs/waterskin.svg",
-    description: "ATORIA.Ruleset.Status_effect.Dehydrated.Description",
   },
   {
     id: "banished",
@@ -3281,12 +3315,6 @@ RULESET["status_effects"] = [
     description: "ATORIA.Ruleset.Status_effect.Blindness.Description",
   },
   {
-    id: "charmed",
-    name: "ATORIA.Ruleset.Status_effect.Charmed.Label",
-    img: "systems/atoria/imgs/hearts.svg",
-    description: "ATORIA.Ruleset.Status_effect.Charmed.Description",
-  },
-  {
     id: "shocked",
     name: "ATORIA.Ruleset.Status_effect.Shocked.Label",
     img: "icons/svg/lightning.svg",
@@ -3311,6 +3339,12 @@ RULESET["status_effects"] = [
     description: "ATORIA.Ruleset.Status_effect.Conductive.Description",
   },
   {
+    id: "dehydrated",
+    name: "ATORIA.Ruleset.Status_effect.Dehydrated.Label",
+    img: "systems/atoria/imgs/waterskin.svg",
+    description: "ATORIA.Ruleset.Status_effect.Dehydrated.Description",
+  },
+  {
     id: "drunk",
     name: "ATORIA.Ruleset.Status_effect.Drunk.Label",
     img: "systems/atoria/imgs/beer-stein.svg",
@@ -3329,34 +3363,16 @@ RULESET["status_effects"] = [
     description: "ATORIA.Ruleset.Status_effect.Burning.Description",
   },
   {
-    id: "burning+",
-    name: "ATORIA.Ruleset.Status_effect.Burning+.Label",
-    img: "systems/atoria/imgs/flame+.svg",
-    description: "ATORIA.Ruleset.Status_effect.Burning+.Description",
-  },
-  {
     id: "numb",
     name: "ATORIA.Ruleset.Status_effect.Numb.Label",
     img: "systems/atoria/imgs/hand-bandage.svg",
     description: "ATORIA.Ruleset.Status_effect.Numb.Description",
   },
   {
-    id: "numb+",
-    name: "ATORIA.Ruleset.Status_effect.Numb+.Label",
-    img: "systems/atoria/imgs/hand-bandage+.svg",
-    description: "ATORIA.Ruleset.Status_effect.Numb+.Description",
-  },
-  {
     id: "enraged",
     name: "ATORIA.Ruleset.Status_effect.Enraged.Label",
     img: "systems/atoria/imgs/enrage.svg",
     description: "ATORIA.Ruleset.Status_effect.Enraged.Description",
-  },
-  {
-    id: "stunned",
-    name: "ATORIA.Ruleset.Status_effect.Stunned.Label",
-    img: "systems/atoria/imgs/knocked-out-stars.svg",
-    description: "ATORIA.Ruleset.Status_effect.Stunned.Description",
   },
   {
     id: "evocation",
@@ -3377,12 +3393,6 @@ RULESET["status_effects"] = [
     description: "ATORIA.Ruleset.Status_effect.Frostbite.Description",
   },
   {
-    id: "dazed",
-    name: "ATORIA.Ruleset.Status_effect.Dazed.Label",
-    img: "systems/atoria/imgs/electric.svg",
-    description: "ATORIA.Ruleset.Status_effect.Dazed.Description",
-  },
-  {
     id: "moist",
     name: "ATORIA.Ruleset.Status_effect.Moist.Label",
     img: "systems/atoria/imgs/water-drop.svg",
@@ -3399,6 +3409,12 @@ RULESET["status_effects"] = [
     name: "ATORIA.Ruleset.Status_effect.Disability.Label",
     img: "systems/atoria/imgs/imprisoned.svg",
     description: "ATORIA.Ruleset.Status_effect.Disability.Description",
+  },
+  {
+    id: "incited",
+    name: "ATORIA.Ruleset.Status_effect.Incited.Label",
+    img: "systems/atoria/imgs/angry-eyes.svg",
+    description: "ATORIA.Ruleset.Status_effect.Incited.Description",
   },
   {
     id: "unconscious",
@@ -3445,14 +3461,8 @@ RULESET["status_effects"] = [
   {
     id: "provoked",
     name: "ATORIA.Ruleset.Status_effect.Provoked.Label",
-    img: "systems/atoria/imgs/angry-eyes.svg",
+    img: "systems/atoria/imgs/confrontation.svg",
     description: "ATORIA.Ruleset.Status_effect.Provoked.Description",
-  },
-  {
-    id: "provoked+",
-    name: "ATORIA.Ruleset.Status_effect.Provoked+.Label",
-    img: "systems/atoria/imgs/angry-eyes+.svg",
-    description: "ATORIA.Ruleset.Status_effect.Provoked+.Description",
   },
   {
     id: "slowed",
@@ -3493,7 +3503,7 @@ RULESET["status_effects"] = [
   {
     id: "captivated",
     name: "ATORIA.Ruleset.Status_effect.Captivated.Label",
-    img: "systems/atoria/imgs/lovers.svg",
+    img: "systems/atoria/imgs/hearts.svg",
     description: "ATORIA.Ruleset.Status_effect.Captivated.Description",
   },
   {
@@ -3507,12 +3517,6 @@ RULESET["status_effects"] = [
     name: "ATORIA.Ruleset.Status_effect.Terrified.Label",
     img: "icons/svg/terror.svg",
     description: "ATORIA.Ruleset.Status_effect.Terrified.Description",
-  },
-  {
-    id: "hangover",
-    name: "ATORIA.Ruleset.Status_effect.Hangover.Label",
-    img: "systems/atoria/imgs/beer-stein+.svg",
-    description: "ATORIA.Ruleset.Status_effect.Hangover.Description",
   },
   {
     id: "dead",
