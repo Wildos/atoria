@@ -170,7 +170,8 @@
       "Action": {
         "Associated_skill": "Compétence associée",
         "Associated_magic_school": "École associé",
-        "Cost_list": "Coût disponible"
+        "Cost_list": "Coût disponible",
+        "Trigger": "Déclencheur"
       },
       "Spell": {
         "Success": "Réussite",
@@ -367,7 +368,9 @@
         "Critical_success": "Réussite critique",
         "Dos": "DR",
         "Aiming_type": "Viser",
-        "Is_Danger": "Danger"
+        "Is_Danger": "Danger",
+        "DosTotal": "DR cumulé",
+        "SuccessAmount": "Réussite total"
       },
       "Skill": {
         "Used_features": "Aptitudes",
@@ -988,22 +991,13 @@
           "Song-n-dance": {
             "Label": "Musique",
             "Entertaining": {
-              "Label": "Divertissant"
+              "Label": "Chant"
             },
             "Aesthetics": {
-              "Label": "Esthétique"
+              "Label": "Danse"
             },
             "Instrument": {
               "Label": "Instrument"
-            }
-          },
-          "Song": {
-            "Label": "Chant",
-            "Entertaining": {
-              "Label": "Divertissant"
-            },
-            "Martial": {
-              "Label": "Martial"
             }
           },
           "Hunting": {

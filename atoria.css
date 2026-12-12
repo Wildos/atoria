@@ -2092,6 +2092,11 @@
 .system-atoria .chat-message .atoria ul.saves-asked li {
   margin: 0;
 }
+.system-atoria .chat-message .recap-content {
+  display: flex;
+  direction: row;
+  width: 100%;
+}
 .system-atoria .cost-tooltip {
   justify-content: flex-start;
   flex-wrap: nowrap;

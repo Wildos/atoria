@@ -813,6 +813,7 @@ export default class AtoriaItem extends Item {
       system_data.success_value = rolls[0]._success_value;
       system_data.mastery = rolls[0]._mastery;
       system_data.tooltip = this.descriptive_tooltip;
+      system_data.recap_content = utils.get_recap_content(rolls);
       let flavor = `
             ${rolls[0].adv_disadv_string ? "<span>" + rolls[0].adv_disadv_string + "</span>" : ""}
 

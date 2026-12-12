@@ -1,5 +1,6 @@
 import * as utils from "../utils/module.mjs";
 import * as model_helper from "../models/helpers.mjs";
+import AtoriaDOSRoll from "../rolls/atoria_dos_roll.mjs";
 
 export function makeTimeLimitationForKeyword(keyword_effect) {
   let limit_remaining = keyword_effect.limit_remaining ?? 0;
@@ -129,4 +130,19 @@ export function get_critical_effects_data(roll_parameters) {
     effects.push(...item_perk.get_critical_effect());
   }
   return effects;
+}
+
+export function get_recap_content(rolls) {
+  let dos_roll = rolls.filter((roll) => roll instanceof AtoriaDOSRoll);
+  if (dos_roll.length <= 1) return "";
+
+  let succeed_rolls = dos_roll.filter((roll) => roll.is_success);
+  let amount_of_success = succeed_rolls.length;
+  let dr_cumul = succeed_rolls.reduce(
+    (acc, roll) => acc + roll.degree_of_success,
+    0,
+  );
+
+  return `<span style="margin: auto;">${game.i18n.localize("ATORIA.Chat_message.Dice.SuccessAmount")}: ${amount_of_success}</span>\
+  <span style="margin: auto;">${game.i18n.localize("ATORIA.Chat_message.Dice.DosTotal")}: ${dr_cumul}</span>`;
 }

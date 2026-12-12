@@ -599,11 +599,11 @@ export default class AtoriaActorPlayerCharacterSheetV2 extends AtoriaActorSheetV
           ],
 
           "system.knowledges.utilitarian": [
-            "song-n-dance",
             "hunting",
             "construction",
             "dressage",
             "theft",
+            "song-n-dance",
             "nature",
             "fishing",
             "transport",

@@ -387,6 +387,7 @@ export default class AtoriaActor extends Actor {
       title: skill.proper_label,
       success_value: rolls[0]._success_value,
       mastery: rolls[0]._mastery,
+      recap_content: utils.get_recap_content(rolls),
       used_perks: used_perks,
       saves_asked: utils.get_asked_saves(roll_parameters).map((skill_path) => {
         let skill_path_parts = skill_path.split(".");
