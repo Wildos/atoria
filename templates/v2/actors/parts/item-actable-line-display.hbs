@@ -89,8 +89,9 @@ data-drag="Item" data-item-id="{{item._id}}">
                 <label><b>{{localize systemFields.critical_fumble.label}}:</b> {{item.system.critical_fumble}}</label>
         {{/if}}
         {{#if (or (eq item.type "action") (eq item.type "opportunity"))}}
+            {{#if item.system.is_magic}}
             <label>{{localize systemFields.is_magic.label}}</label>
-            {{ formInput systemFields.is_magic value=item.system.is_magic disabled=true }}
+            {{/if}}
             {{#unless item.system.is_magic}}
                 {{#if item.system.associated_skill}}
                 <label style="flex: 1 1 content;">

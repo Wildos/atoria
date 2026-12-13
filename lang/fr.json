@@ -45,6 +45,7 @@
       "Quantity": "Quantité",
       "Effect": "Effet",
       "Critical_effect": "Effet critique",
+      "CS": "RC",
       "Additional_css_class": "Class(es) CSS additionnel(s)",
       "Color": {
         "Label": "Couleur",
