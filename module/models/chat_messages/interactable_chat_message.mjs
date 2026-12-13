@@ -25,6 +25,10 @@ export default class AtoriaInteractableChatMessage
       required: false,
       label: "ATORIA.Model.Tooltip",
     });
+    schema.recap_content = new fields.StringField({
+      required: false,
+      label: "ATORIA.Model.Tooltip",
+    });
 
     schema.used_perks = new fields.ArrayField(
       new fields.SchemaField(

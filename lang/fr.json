@@ -45,6 +45,7 @@
       "Quantity": "Quantité",
       "Effect": "Effet",
       "Critical_effect": "Effet critique",
+      "CS": "RC",
       "Additional_css_class": "Class(es) CSS additionnel(s)",
       "Color": {
         "Label": "Couleur",
@@ -170,7 +171,8 @@
       "Action": {
         "Associated_skill": "Compétence associée",
         "Associated_magic_school": "École associé",
-        "Cost_list": "Coût disponible"
+        "Cost_list": "Coût disponible",
+        "Trigger": "Déclencheur"
       },
       "Spell": {
         "Success": "Réussite",
@@ -367,7 +369,15 @@
         "Critical_success": "Réussite critique",
         "Dos": "DR",
         "Aiming_type": "Viser",
-        "Is_Danger": "Danger"
+        "Is_Danger": "Danger",
+
+        "DosTotal": "DR totaux",
+        "Short": {
+          "Success": "R",
+          "Critical_success": "RC",
+          "Failure": "E",
+          "Critical_failure": "EC"
+        }
       },
       "Skill": {
         "Used_features": "Aptitudes",
@@ -384,7 +394,8 @@
         "Keywords": "{amount} mot-clef(s)",
         "Supplementaries": "{amount} supplémentaire",
         "ActableModifiers": "{amount} technique(s) et ajout(s)",
-        "Features": "{amount} aptitude(s) et enchantement(s)"
+        "Features": "{amount} aptitude(s) et enchantement(s)",
+        "UseX": "{character} utilise {thing}"
       }
     },
     "Dialog": {
@@ -988,22 +999,13 @@
           "Song-n-dance": {
             "Label": "Musique",
             "Entertaining": {
-              "Label": "Divertissant"
+              "Label": "Chant"
             },
             "Aesthetics": {
-              "Label": "Esthétique"
+              "Label": "Danse"
             },
             "Instrument": {
               "Label": "Instrument"
-            }
-          },
-          "Song": {
-            "Label": "Chant",
-            "Entertaining": {
-              "Label": "Divertissant"
-            },
-            "Martial": {
-              "Label": "Martial"
             }
           },
           "Hunting": {

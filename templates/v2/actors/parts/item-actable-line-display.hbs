@@ -89,8 +89,9 @@ data-drag="Item" data-item-id="{{item._id}}">
                 <label><b>{{localize systemFields.critical_fumble.label}}:</b> {{item.system.critical_fumble}}</label>
         {{/if}}
         {{#if (or (eq item.type "action") (eq item.type "opportunity"))}}
+            {{#if item.system.is_magic}}
             <label>{{localize systemFields.is_magic.label}}</label>
-            {{ formInput systemFields.is_magic value=item.system.is_magic disabled=true }}
+            {{/if}}
             {{#unless item.system.is_magic}}
                 {{#if item.system.associated_skill}}
                 <label style="flex: 1 1 content;">
@@ -229,13 +230,29 @@ data-drag="Item" data-item-id="{{item._id}}">
             {{/if}}
         {{/if}}
 
+        {{#if (eq item.type "opportunity")}}
+            <label class="double-col-field">{{localize systemFields.trigger.label}}</label>
+            <div style="display: grid;">
+                <textarea
+                    class="textarea-auto-resize"
+                    style="grid-area: 1 / 1 / 2/ 2;"
+                    rows="1"
+                    data-name="{{item._id}}_trigger" data-dtype="String"
+                    disabled>{{cleanLines item.system.trigger}}</textarea>
+                <div
+                class="textarea-auto-resize-sibling"
+                aria-hidden="true"
+                style="visibility: hidden; grid-area: 1 / 1 / 2 / 2;"
+                >{{cleanLines item.system.trigger}}</div>
+            </div>
+        {{/if}}
+
         <label class="double-col-field">{{localize systemFields.restriction.label}}</label>
         <div style="display: grid;">
             <textarea
                 class="textarea-auto-resize"
                 style="grid-area: 1 / 1 / 2/ 2;"
                 rows="1"
-                data-name="inventory-{{item._id}}-effect" data-dtype="String"
                 data-name="{{item._id}}_restriction" data-dtype="String"
                 disabled>{{cleanLines item.system.restriction}}</textarea>
             <div

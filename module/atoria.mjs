@@ -83,10 +83,10 @@ Hooks.once("init", function () {
   };
 
   CONFIG.ATORIA.CHAT_MESSAGE_PARTIALS = {
-    used_features: "atoria.v2.chat_messages.used-features",
-    used_supplementaries: "atoria.v2.chat_messages.used-supplementaries.hbs",
-    used_actable_modifiers:
-      "atoria.v2.chat_messages.used-actable-modifiers.hbs",
+    roll_flavor:
+      "systems/atoria/templates/v2/chat_messages/parts/roll-flavor.hbs",
+    recap_content:
+      "systems/atoria/templates/v2/chat_messages/parts/recap-content.hbs",
   };
 
   CONFIG.ActiveEffect.legacyTransferral = false;

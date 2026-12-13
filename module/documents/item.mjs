@@ -616,8 +616,16 @@ export default class AtoriaItem extends Item {
   }
 
   async rollAction(forced_martial_type = undefined) {
-    const action_item_types = ["weapon", "action", "spell", "opportunity"];
-    if (!action_item_types.includes(this.type)) return;
+    const action_item_types = [
+      "weapon",
+      "action",
+      "spell",
+      "opportunity",
+      "feature",
+    ];
+    if (!action_item_types.includes(this.type)) {
+      return;
+    }
 
     let roll_label = this.name;
 
@@ -813,25 +821,17 @@ export default class AtoriaItem extends Item {
       system_data.success_value = rolls[0]._success_value;
       system_data.mastery = rolls[0]._mastery;
       system_data.tooltip = this.descriptive_tooltip;
-      let flavor = `
-            ${rolls[0].adv_disadv_string ? "<span>" + rolls[0].adv_disadv_string + "</span>" : ""}
-
-            ${rolls[0].luck_applied ? "<span>" + game.i18n.localize("ATORIA.Ruleset.Luck") + ": " + rolls[0].luck_applied + "</span>" : ""}
-
-            ${rolls[0].dos_mod ? "<span>" + game.i18n.localize("ATORIA.Chat_message.Dice.Dos") + ": " + rolls[0].dos_mod + "</span>" : ""}
-
-            ${
-              roll_data.aiming_type == undefined
-                ? ""
-                : "<span>" +
-                  game.i18n.localize("ATORIA.Chat_message.Dice.Aiming_type") +
-                  ": " +
-                  game.i18n.localize(roll_data.aiming_type) +
-                  "</span>"
-            }
-
-            ${rolls[0].is_danger ? "<span>" + game.i18n.localize("ATORIA.Chat_message.Dice.Is_Danger") + "</span>" : ""}
-      `;
+      system_data.recap_content = await utils.get_recap_content(rolls);
+      let flavor = await foundry.applications.handlebars.renderTemplate(
+        CONFIG.ATORIA.CHAT_MESSAGE_PARTIALS["roll_flavor"],
+        {
+          adv_disadv_string: rolls[0].adv_disadv_string,
+          luck_applied: rolls[0].luck_applied,
+          dos_mod: rolls[0].dos_mod,
+          aiming_type: roll_data.aiming_type,
+          is_danger: rolls[0].is_danger,
+        },
+      );
       if (!flavor?.trim()) {
         flavor = undefined;
       } else {
@@ -885,7 +885,7 @@ export default class AtoriaItem extends Item {
         await perk_item.takeOneLimitationUse();
       }
 
-      if (["action", "opportunity"].includes(this.type)) {
+      if (["action", "opportunity", "feature"].includes(this.type)) {
         await this.takeOneLimitationUse();
       }
     }
@@ -896,46 +896,6 @@ export default class AtoriaItem extends Item {
         roll_parameters.roll_data.luck_applied *
           (roll_parameters.amount_of_roll ?? 1),
     });
-
-    // ----------------------------------------
-    // ----------------------------------------
-    // ----------------------------------------
-
-    // const used_ressources = await utils.itemRollDialog(this);
-    // if (used_ressources === null) return;
-
-    // for (let keyword of used_ressources.used_keywords) {
-    //   this.actor.takeOneKeywordUse(keyword);
-    // }
-
-    // for (let feature_uuid of used_ressources.used_features) {
-    //   let feature = fromUuidSync(feature_uuid);
-    //   feature.takeOneLimitationUse();
-    // }
-    // if (Object.keys(used_ressources.used_supplementaries).length != 0) {
-    //   let supplementaries_list = this.system.supplementaries_list;
-    //   for (let [supplementary_idx, amount] of Object.entries(
-    //     used_ressources.used_supplementaries,
-    //   )) {
-    //     let supplementary = supplementaries_list[supplementary_idx];
-    //     if (supplementary.limitation.regain_type != "permanent") {
-    //       supplementary.limitation.usage_left -= 1;
-    //     }
-    //   }
-    //   this.update({
-    //     "system.supplementaries_list": supplementaries_list,
-    //   });
-    // }
-    // for (let actable_modifier_uuid of used_ressources.used_actable_modifiers) {
-    //   let actable_modifier = fromUuidSync(actable_modifier_uuid);
-    //   actable_modifier.takeOneLimitationUse();
-    // }
-
-    // this.takeOneLimitationUse();
-
-    // this.actor?.update({
-    //   "system.luck": this.actor.system.luck - used_ressources.luck,
-    // });
   }
 
   async getTooltipHTML() {

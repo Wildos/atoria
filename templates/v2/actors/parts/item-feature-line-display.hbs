@@ -1,5 +1,5 @@
 <li class="item atoria-item-line-display {{item.type}} atoria-horizontal-bar atoria-expand-control"
-data-action="expandSection"  data-expand-id="{{item._id}}" data-drag="Item" data-item-id="{{item._id}}"
+data-action="rollableExpand"  data-expand-id="{{item._id}}" data-drag="Item" data-item-id="{{item._id}}"
 
 {{#if (eq @root.actor.type "non-player-character")}}
 data-tooltip="{{>"atoria.v2.tooltips_partials.feature-tooltip" feature=item systemFields=item.systemFields }}"
@@ -26,6 +26,24 @@ data-tooltip="{{>"atoria.v2.tooltips_partials.feature-tooltip" feature=item syst
 </li>
 <li class="atoria-expand-direct-data"
 {{#if item.system.use_color}}style="background-color: {{item.system.color}};"{{/if}}>
+    {{#if item.system.critical_effect}}
+    <div class="flexrow">
+        <span style="flex:0; max-width: fit-content;">{{localize "ATORIA.Model.CS"}}: </span>
+        <div style="display: grid;">
+            <textarea
+                class="textarea-auto-resize"
+                style="grid-area: 1 / 1 / 2/ 2;"
+                rows="1"
+                data-name="{{item._id}}_description" data-dtype="String"
+                disabled>{{cleanLines item.system.critical_effect}}</textarea>
+            <div
+            class="textarea-auto-resize-sibling"
+            aria-hidden="true"
+            style="visibility: hidden; grid-area: 1 / 1 / 2 / 2;"
+            >{{cleanLines item.system.critical_effect}}</div>
+        </div>
+    </div>
+    {{/if}}
     {{#if item.system.effect}}
     <div style="display: grid;">
         <textarea
@@ -39,21 +57,6 @@ data-tooltip="{{>"atoria.v2.tooltips_partials.feature-tooltip" feature=item syst
         aria-hidden="true"
         style="visibility: hidden; grid-area: 1 / 1 / 2 / 2;"
         >{{cleanLines item.system.effect}}</div>
-    </div>
-    {{/if}}
-    {{#if item.system.critical_effect}}
-    <div style="display: grid;">
-        <textarea
-            class="textarea-auto-resize"
-            style="grid-area: 1 / 1 / 2/ 2;"
-            rows="1"
-            data-name="{{item._id}}_description" data-dtype="String"
-            disabled>{{cleanLines item.system.critical_effect}}</textarea>
-        <div
-        class="textarea-auto-resize-sibling"
-        aria-hidden="true"
-        style="visibility: hidden; grid-area: 1 / 1 / 2 / 2;"
-        >{{cleanLines item.system.critical_effect}}</div>
     </div>
     {{/if}}
     {{#each item.system.skill_alterations as |skill_alteration key|}}

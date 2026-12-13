@@ -46,6 +46,7 @@ export const preloadHandlebarsTemplates = async function () {
     "used-actable-modifiers.hbs",
     "used-supplementaries.hbs",
     "used-keywords.hbs",
+    "recap-content.hbs",
   ];
   for (const path of v2_commons_partials) {
     paths[`atoria.v2.commons_partials.${path.replace(".hbs", "")}`] =

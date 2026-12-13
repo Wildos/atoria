@@ -3,19 +3,6 @@
         font-size: var(--font-size);
     }
     .atoria {
-        &.critical.success .title {
-            color: green;
-        }
-        &.success .title {
-            color: color-mix(in srgb, green 40%, var(--color-dark-1););
-        }
-        &.failure .title {
-            color: color-mix(in srgb, red 40%, var(--color-dark-1););
-        }
-        &.critical.failure .title {
-            color: red;
-        }
-
         .title {
             min-width: fit-content;
         }
@@ -39,6 +26,7 @@
             }
         }
 
+
         hr {
             height: 1px;
             border-top: 1px solid black;
@@ -58,5 +46,24 @@
             }
         }
 
+    }
+
+    .atoria.critical.success .title , span.critical.success{
+        color: green;
+    }
+    .atoria.success .title , span.success{
+        color: color-mix(in srgb, green 40%, var(--color-dark-1););
+    }
+    .atoria.failure .title, span.failure {
+        color: color-mix(in srgb, red 40%, var(--color-dark-1););
+    }
+    .atoria.critical.failure .title, span.critical.failure {
+        color: red;
+    }
+
+    .recap-content{
+        display: flex;
+        direction: row;
+        width: 100%;
     }
 }

@@ -1,5 +1,7 @@
 import * as atoria_models from "../../module.mjs";
-export default class AtoriaOpportunityItem extends atoria_models.AtoriaActableItem {
+export default class AtoriaOpportunityItem
+  extends atoria_models.AtoriaActableItem
+{
   static defineSchema() {
     const fields = foundry.data.fields;
     const schema = super.defineSchema();
@@ -25,6 +27,13 @@ export default class AtoriaOpportunityItem extends atoria_models.AtoriaActableIt
     });
 
     schema.limitation = atoria_models.helpers.defineTimePhaseLimitation();
+
+    schema.trigger = new fields.StringField({
+      required: true,
+      nullable: false,
+      initial: "",
+      label: "ATORIA.Model.Action.Trigger",
+    });
 
     return schema;
   }

@@ -2049,18 +2049,6 @@
 .system-atoria .chat-message.interactable {
   font-size: var(--font-size);
 }
-.system-atoria .chat-message .atoria.critical.success .title {
-  color: green;
-}
-.system-atoria .chat-message .atoria.success .title {
-  color: color-mix(in srgb, green 40%, var(--color-dark-1));
-}
-.system-atoria .chat-message .atoria.failure .title {
-  color: color-mix(in srgb, red 40%, var(--color-dark-1));
-}
-.system-atoria .chat-message .atoria.critical.failure .title {
-  color: red;
-}
 .system-atoria .chat-message .atoria .title {
   min-width: fit-content;
 }
@@ -2091,6 +2079,27 @@
 }
 .system-atoria .chat-message .atoria ul.saves-asked li {
   margin: 0;
+}
+.system-atoria .chat-message .atoria.critical.success .title,
+.system-atoria .chat-message span.critical.success {
+  color: green;
+}
+.system-atoria .chat-message .atoria.success .title,
+.system-atoria .chat-message span.success {
+  color: color-mix(in srgb, green 40%, var(--color-dark-1));
+}
+.system-atoria .chat-message .atoria.failure .title,
+.system-atoria .chat-message span.failure {
+  color: color-mix(in srgb, red 40%, var(--color-dark-1));
+}
+.system-atoria .chat-message .atoria.critical.failure .title,
+.system-atoria .chat-message span.critical.failure {
+  color: red;
+}
+.system-atoria .chat-message .recap-content {
+  display: flex;
+  direction: row;
+  width: 100%;
 }
 .system-atoria .cost-tooltip {
   justify-content: flex-start;

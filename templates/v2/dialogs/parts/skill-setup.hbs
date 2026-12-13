@@ -73,7 +73,12 @@
         {{>"atoria.v2.commons_partials.cost-display"
             cost=this.cost
             systemFields=this.systemFields.cost.fields
+            hide_material=true
         }}
+
+        <!--Alteration-->
+        {{>"atoria.v2.commons_partials.alteration-display" alteration=this.skill_alteration
+        systemFields=this.systemFields.skill_alteration.fields }}
 
         <!--Limitation-->
         {{>"atoria.v2.commons_partials.time-limitation-display" limitation=this.limitation
@@ -125,6 +130,11 @@
         <label for="usable_act_mod.{{@index}}" data-tooltip="{{this.description}}" >{{this.name}}</label>
 
         <div style="display:flex;flex:0;min-width: fit-content;">
+        {{>"atoria.v2.commons_partials.cost-display"
+            cost=this.system.cost
+            systemFields=this.systemFields.cost.fields
+            hide_material=true
+        }}
         <!--Alteration-->
         {{>"atoria.v2.commons_partials.alteration-display" alteration=this.system.alteration
         systemFields=this.systemFields.alteration.fields }}

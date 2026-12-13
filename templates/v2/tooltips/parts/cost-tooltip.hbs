@@ -46,4 +46,8 @@
     <input class='atoria-movement' type='text' inputmode='numeric' data-dtype='Number'  value='{{cost.movement}}'
         data-tooltip='{{localize systemFields.movement.label}}' disabled >
     {{/if}}
+
+    {{#if cost.material}}
+    <label>{{localize systemFields.material.label}}: {{cost.material}}</label>
+    {{/if}}
 </div>
