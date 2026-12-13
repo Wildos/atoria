@@ -144,7 +144,7 @@ export async function get_recap_content(rolls) {
 
   let succeed_rolls = dos_roll.filter((roll) => roll.is_success);
   let amount_of_success = succeed_rolls.length;
-  let amount_of_critical_success = failed_rolls.filter(
+  let amount_of_critical_success = succeed_rolls.filter(
     (roll) => roll.is_critical_success,
   ).length;
   let dr_cumul = succeed_rolls.reduce(

@@ -34,7 +34,7 @@
         {{/if}}
 
         {{#if message.flavor}}
-        <span class="flavor-text"
+        <span class="atoria flavor-text" style="flex: 0 0 100%"
             {{#if message.system.flavor_tooltip}}
                 {{#if (or (eq user._id author._id) user.isGM)}}
                 data-tooltip="{{{message.system.flavor_tooltip}}}"
