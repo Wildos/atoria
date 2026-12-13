@@ -616,22 +616,14 @@ export default class AtoriaItem extends Item {
   }
 
   async rollAction(forced_martial_type = undefined) {
-    const action_item_types = ["weapon", "action", "spell", "opportunity"];
+    const action_item_types = [
+      "weapon",
+      "action",
+      "spell",
+      "opportunity",
+      "feature",
+    ];
     if (!action_item_types.includes(this.type)) {
-      if (["feature"].includes(this.type)) {
-        await this.takeOneLimitationUse();
-        const speaker = ChatMessage.getSpeaker({ actor: this.actor });
-        console.debug(speaker);
-        ChatMessage.create({
-          speaker: speaker,
-          whisper: [game.user.id],
-          blind: false,
-          content: game.i18n.format("ATORIA.Chat_message.Used.UseX", {
-            character: this.actor.name,
-            thing: this.name,
-          }),
-        });
-      }
       return;
     }
 
@@ -893,7 +885,7 @@ export default class AtoriaItem extends Item {
         await perk_item.takeOneLimitationUse();
       }
 
-      if (["action", "opportunity"].includes(this.type)) {
+      if (["action", "opportunity", "feature"].includes(this.type)) {
         await this.takeOneLimitationUse();
       }
     }
@@ -904,46 +896,6 @@ export default class AtoriaItem extends Item {
         roll_parameters.roll_data.luck_applied *
           (roll_parameters.amount_of_roll ?? 1),
     });
-
-    // ----------------------------------------
-    // ----------------------------------------
-    // ----------------------------------------
-
-    // const used_ressources = await utils.itemRollDialog(this);
-    // if (used_ressources === null) return;
-
-    // for (let keyword of used_ressources.used_keywords) {
-    //   this.actor.takeOneKeywordUse(keyword);
-    // }
-
-    // for (let feature_uuid of used_ressources.used_features) {
-    //   let feature = fromUuidSync(feature_uuid);
-    //   feature.takeOneLimitationUse();
-    // }
-    // if (Object.keys(used_ressources.used_supplementaries).length != 0) {
-    //   let supplementaries_list = this.system.supplementaries_list;
-    //   for (let [supplementary_idx, amount] of Object.entries(
-    //     used_ressources.used_supplementaries,
-    //   )) {
-    //     let supplementary = supplementaries_list[supplementary_idx];
-    //     if (supplementary.limitation.regain_type != "permanent") {
-    //       supplementary.limitation.usage_left -= 1;
-    //     }
-    //   }
-    //   this.update({
-    //     "system.supplementaries_list": supplementaries_list,
-    //   });
-    // }
-    // for (let actable_modifier_uuid of used_ressources.used_actable_modifiers) {
-    //   let actable_modifier = fromUuidSync(actable_modifier_uuid);
-    //   actable_modifier.takeOneLimitationUse();
-    // }
-
-    // this.takeOneLimitationUse();
-
-    // this.actor?.update({
-    //   "system.luck": this.actor.system.luck - used_ressources.luck,
-    // });
   }
 
   async getTooltipHTML() {

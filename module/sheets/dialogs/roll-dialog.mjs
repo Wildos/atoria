@@ -400,6 +400,8 @@ export default class AtoriaRollDialog extends HandlebarsApplicationMixin(
                 : undefined;
           context.systemFields = { cost: helpers.defineCostField().fields };
 
+          context.is_roll = this.data.skills.length > 0;
+
           let selected_message_mode = game.settings.get("core", "messageMode");
           context.message_modes = available_message_mods;
           context.selected_message_mode = selected_message_mode;

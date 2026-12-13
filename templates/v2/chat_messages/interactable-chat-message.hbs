@@ -22,21 +22,26 @@
 
         {{#if message.system.title}}
         <span class="atoria" style="flex: 0 0 100%">
-        <h5 {{#if (or (eq user._id author._id) user.isGM)}}data-tooltip-class="atoria-tooltip"
-            data-tooltip="{{{message.system.tooltip}}}" style="position:relative"{{/if}}>
-
+        <h5 {{#if (or (eq user._id author._id) user.isGM)}}
+                data-tooltip-class="atoria-tooltip"
+                data-tooltip="{{{message.system.tooltip}}}" style="position:relative"
+            {{/if}}
+            >
             {{#if (and (or (eq user._id author._id) user.isGM) message.system.mastery)}}<div class="atoria-exponent">{{message.system.mastery}}</div>{{/if}}
             {{localize message.system.title}}{{#if (or (eq user._id author._id) user.isGM)}}: {{message.system.success_value}}{{/if}}
         </h5>
+        </span>
         {{/if}}
 
         {{#if message.flavor}}
         <span class="flavor-text"
-        {{#if message.system.flavor_tooltip}}
-            {{#if (or (eq user._id author._id) user.isGM)}}
-            data-tooltip="{{{message.system.flavor_tooltip}}}"
-            {{/if}}
-        {{/if}}>{{{message.flavor}}}</span>
+            {{#if message.system.flavor_tooltip}}
+                {{#if (or (eq user._id author._id) user.isGM)}}
+                data-tooltip="{{{message.system.flavor_tooltip}}}"
+                {{/if}}
+            {{/if}}>
+            {{{message.flavor}}}
+        </span>
         {{/if}}
     </header>
 

@@ -20,9 +20,11 @@
             <i class="fas fa-check"></i>
             <span>{{localize "ATORIA.Dialog.Launch"}}</span>
         </button>
+        {{#if is_roll}}
         <span style="flex: 0; min-width: fit-content;">
             <input type="number" data-dtype="Number" name="amount_of_roll" value="1" min="1"/>
             <label>{{localize "ATORIA.Dialog.Roll.AmountOfRoll"}}</label>
         </span>
+        {{/if}}
     </div>
 </footer>
