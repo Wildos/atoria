@@ -136,8 +136,17 @@ export async function get_recap_content(rolls) {
   let dos_roll = rolls.filter((roll) => roll instanceof AtoriaDOSRoll);
   if (dos_roll.length <= 1) return "";
 
+  let failed_rolls = dos_roll.filter((roll) => !roll.is_success);
+  let amount_of_failure = failed_rolls.length;
+  let amount_of_critical_failure = failed_rolls.filter(
+    (roll) => roll.is_critical_failure,
+  ).length;
+
   let succeed_rolls = dos_roll.filter((roll) => roll.is_success);
   let amount_of_success = succeed_rolls.length;
+  let amount_of_critical_success = failed_rolls.filter(
+    (roll) => roll.is_critical_success,
+  ).length;
   let dr_cumul = succeed_rolls.reduce(
     (acc, roll) => acc + roll.degree_of_success,
     0,
@@ -147,6 +156,9 @@ export async function get_recap_content(rolls) {
     CONFIG.ATORIA.CHAT_MESSAGE_PARTIALS["recap_content"],
     {
       amount_of_success,
+      amount_of_critical_success,
+      amount_of_failure,
+      amount_of_critical_failure,
       dr_cumul,
     },
   );

@@ -370,8 +370,14 @@
         "Dos": "DR",
         "Aiming_type": "Viser",
         "Is_Danger": "Danger",
-        "DosTotal": "DR cumulé",
-        "SuccessAmount": "Réussite total"
+
+        "DosTotal": "DR totaux",
+        "Short": {
+          "Success": "R",
+          "Critical_success": "RC",
+          "Failure": "E",
+          "Critical_failure": "EC"
+        }
       },
       "Skill": {
         "Used_features": "Aptitudes",

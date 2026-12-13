@@ -50,9 +50,21 @@
         {{{message.content}}}
     </div>
 
-
+    {{log @root}}
+    {{#if (or
+    (and user.isGM message.blind)
+    (and (not (isEmpty message.whisper))
+        (not message.blind)
+        (or
+            (eq user._id author._id)
+            (includes message.whisper user._id)
+        )
+    )
+    (not (or (not (isEmpty message.whisper)) message.blind))
+    )}}
     {{#if message.system.recap_content}}
         <span class="recap-content">{{{message.system.recap_content}}}</span>
+    {{/if}}
     {{/if}}
 
     {{#if (or (eq user._id author._id) user.isGM)}}
