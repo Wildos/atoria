@@ -617,7 +617,23 @@ export default class AtoriaItem extends Item {
 
   async rollAction(forced_martial_type = undefined) {
     const action_item_types = ["weapon", "action", "spell", "opportunity"];
-    if (!action_item_types.includes(this.type)) return;
+    if (!action_item_types.includes(this.type)) {
+      if (["feature"].includes(this.type)) {
+        await this.takeOneLimitationUse();
+        const speaker = ChatMessage.getSpeaker({ actor: this.actor });
+        console.debug(speaker);
+        ChatMessage.create({
+          speaker: speaker,
+          whisper: [game.user.id],
+          blind: false,
+          content: game.i18n.format("ATORIA.Chat_message.Used.UseX", {
+            character: this.actor.name,
+            thing: this.name,
+          }),
+        });
+      }
+      return;
+    }
 
     let roll_label = this.name;
 
@@ -813,26 +829,17 @@ export default class AtoriaItem extends Item {
       system_data.success_value = rolls[0]._success_value;
       system_data.mastery = rolls[0]._mastery;
       system_data.tooltip = this.descriptive_tooltip;
-      system_data.recap_content = utils.get_recap_content(rolls);
-      let flavor = `
-            ${rolls[0].adv_disadv_string ? "<span>" + rolls[0].adv_disadv_string + "</span>" : ""}
-
-            ${rolls[0].luck_applied ? "<span>" + game.i18n.localize("ATORIA.Ruleset.Luck") + ": " + rolls[0].luck_applied + "</span>" : ""}
-
-            ${rolls[0].dos_mod ? "<span>" + game.i18n.localize("ATORIA.Chat_message.Dice.Dos") + ": " + rolls[0].dos_mod + "</span>" : ""}
-
-            ${
-              roll_data.aiming_type == undefined
-                ? ""
-                : "<span>" +
-                  game.i18n.localize("ATORIA.Chat_message.Dice.Aiming_type") +
-                  ": " +
-                  game.i18n.localize(roll_data.aiming_type) +
-                  "</span>"
-            }
-
-            ${rolls[0].is_danger ? "<span>" + game.i18n.localize("ATORIA.Chat_message.Dice.Is_Danger") + "</span>" : ""}
-      `;
+      system_data.recap_content = await utils.get_recap_content(rolls);
+      let flavor = await foundry.applications.handlebars.renderTemplate(
+        CONFIG.ATORIA.CHAT_MESSAGE_PARTIALS["roll_flavor"],
+        {
+          adv_disadv_string: rolls[0].adv_disadv_string,
+          luck_applied: rolls[0].luck_applied,
+          dos_mod: rolls[0].dos_mod,
+          aiming_type: roll_data.aiming_type,
+          is_danger: rolls[0].is_danger,
+        },
+      );
       if (!flavor?.trim()) {
         flavor = undefined;
       } else {

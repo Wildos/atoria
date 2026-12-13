@@ -387,7 +387,7 @@ export default class AtoriaActor extends Actor {
       title: skill.proper_label,
       success_value: rolls[0]._success_value,
       mastery: rolls[0]._mastery,
-      recap_content: utils.get_recap_content(rolls),
+      recap_content: await utils.get_recap_content(rolls),
       used_perks: used_perks,
       saves_asked: utils.get_asked_saves(roll_parameters).map((skill_path) => {
         let skill_path_parts = skill_path.split(".");
@@ -400,25 +400,16 @@ export default class AtoriaActor extends Actor {
         };
       }),
     };
-    let flavor = `
-          ${rolls[0].adv_disadv_string ? "<span>" + rolls[0].adv_disadv_string + "</span>" : ""}
-
-          ${rolls[0].luck_applied ? "<span>" + game.i18n.localize("ATORIA.Ruleset.Luck") + ": " + rolls[0].luck_applied + "</span>" : ""}
-
-          ${rolls[0].dos_mod ? "<span>" + game.i18n.localize("ATORIA.Chat_message.Dice.Dos") + ": " + rolls[0].dos_mod + "</span>" : ""}
-
-          ${
-            roll_data.aiming_type == undefined
-              ? ""
-              : "<span>" +
-                game.i18n.localize("ATORIA.Chat_message.Dice.Aiming_type") +
-                ": " +
-                game.i18n.localize(roll_data.aiming_type) +
-                "</span>"
-          }
-
-          ${rolls[0].is_danger ? "<span>" + game.i18n.localize("ATORIA.Chat_message.Dice.Is_Danger") + "</span>" : ""}
-    `;
+    let flavor = await foundry.applications.handlebars.renderTemplate(
+      CONFIG.ATORIA.CHAT_MESSAGE_PARTIALS["roll_flavor"],
+      {
+        adv_disadv_string: rolls[0].adv_disadv_string,
+        luck_applied: rolls[0].luck_applied,
+        dos_mod: rolls[0].dos_mod,
+        aiming_type: roll_data.aiming_type,
+        is_danger: rolls[0].is_danger,
+      },
+    );
     if (!flavor?.trim()) {
       flavor = undefined;
     } else {

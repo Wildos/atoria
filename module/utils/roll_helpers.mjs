@@ -132,7 +132,7 @@ export function get_critical_effects_data(roll_parameters) {
   return effects;
 }
 
-export function get_recap_content(rolls) {
+export async function get_recap_content(rolls) {
   let dos_roll = rolls.filter((roll) => roll instanceof AtoriaDOSRoll);
   if (dos_roll.length <= 1) return "";
 
@@ -143,6 +143,11 @@ export function get_recap_content(rolls) {
     0,
   );
 
-  return `<span style="margin: auto;">${game.i18n.localize("ATORIA.Chat_message.Dice.SuccessAmount")}: ${amount_of_success}</span>\
-  <span style="margin: auto;">${game.i18n.localize("ATORIA.Chat_message.Dice.DosTotal")}: ${dr_cumul}</span>`;
+  return await foundry.applications.handlebars.renderTemplate(
+    CONFIG.ATORIA.CHAT_MESSAGE_PARTIALS["recap_content"],
+    {
+      amount_of_success,
+      dr_cumul,
+    },
+  );
 }
