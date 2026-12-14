@@ -20,21 +20,33 @@
         <span class="whisper-to">{{localize 'CHAT.To'}}: {{whisperTo}}</span>
         {{/if}}
 
-        {{#if message.system.title}}
-        <span class="atoria" style="flex: 0 0 100%">
-        <h5 {{#if (or (eq user._id author._id) user.isGM)}}
-                data-tooltip-class="atoria-tooltip"
-                data-tooltip="{{{message.system.tooltip}}}" style="position:relative"
-            {{/if}}
-            >
-            {{#if (and (or (eq user._id author._id) user.isGM) message.system.mastery)}}<div class="atoria-exponent">{{message.system.mastery}}</div>{{/if}}
-            {{localize message.system.title}}{{#if (or (eq user._id author._id) user.isGM)}}: {{message.system.success_value}}{{/if}}
-        </h5>
-        </span>
-        {{/if}}
 
+        {{#if (or
+        (and user.isGM message.blind)
+        (and (not (isEmpty message.whisper))
+            (not message.blind)
+            (or
+                (eq user._id author._id)
+                (includes message.whisper user._id)
+            )
+        )
+        (not (or (not (isEmpty message.whisper)) message.blind))
+        )}}
+            {{#if message.system.title}}
+            <span class="atoria" style="flex: 0 0 100%">
+            <h5 {{#if (or (eq user._id author._id) user.isGM)}}
+                    data-tooltip-class="atoria-tooltip"
+                    data-tooltip="{{{message.system.tooltip}}}" style="position:relative"
+                {{/if}}
+                >
+                {{#if (and (or (eq user._id author._id) user.isGM) message.system.mastery)}}<div class="atoria-exponent">{{message.system.mastery}}</div>{{/if}}
+                {{localize message.system.title}}{{#if (or (eq user._id author._id) user.isGM)}}: {{message.system.success_value}}{{/if}}
+            </h5>
+            </span>
+            {{/if}}
+        {{/if}}
         {{#if message.flavor}}
-        <span class="flavor-text"
+        <span class="atoria flavor-text" style="flex: 0 0 100%"
             {{#if message.system.flavor_tooltip}}
                 {{#if (or (eq user._id author._id) user.isGM)}}
                 data-tooltip="{{{message.system.flavor_tooltip}}}"
@@ -50,7 +62,6 @@
         {{{message.content}}}
     </div>
 
-    {{log @root}}
     {{#if (or
     (and user.isGM message.blind)
     (and (not (isEmpty message.whisper))
