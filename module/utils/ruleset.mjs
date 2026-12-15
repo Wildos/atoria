@@ -1007,6 +1007,8 @@ RULESET["character"] = class ActorRuleset {
     let initiative = actor.system.initiative;
 
     let obstruct_effect = this.getKeywordEffect(actor, "obstruct");
+    console.debug("obstruct_effect");
+    console.debug(obstruct_effect);
     if (obstruct_effect == undefined) return initiative;
 
     let effects = roll_helpers.extract_effect_from_string(
@@ -1014,7 +1016,9 @@ RULESET["character"] = class ActorRuleset {
     );
 
     if (effects.length > 0) {
-      let initative_effect = effects.find((eff) => eff.flavor == "initiative");
+      let initative_effect = effects.find(
+        (eff) => eff.flavor == game.i18n.localize("ATORIA.Ruleset.Initiative"),
+      );
 
       if (initative_effect != undefined) {
         initiative +=
@@ -2916,7 +2920,7 @@ RULESET["keywords"] = {
           },
           {
             effect: game.i18n.localize(
-              "ATORIA.Ruleset.Keywords_description.Obstruct",
+              "ATORIA.Ruleset.Keywords_description.Obstruct+",
             ),
             skill_alterations: [],
             limit_amount: 0,
