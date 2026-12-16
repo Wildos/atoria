@@ -15,6 +15,29 @@ export function makeTimeLimitationForKeyword(keyword_effect) {
   };
 }
 
+export async function get_related_status_effects(actor, item, skill_path) {
+  let related_status_effects = [];
+
+  for (const status of actor.statuses) {
+    let roll_effect = utils.ruleset.general.get_roll_effect_for_status(
+      actor.type,
+      status,
+      item,
+      skill_path,
+    );
+    if (roll_effect != undefined) {
+      roll_effect["systemFields"] = {
+        alteration: model_helper.defineSkillAlteration(),
+      };
+      let status_data = foundry.utils.deepClone(CONFIG.statusEffects[status]);
+      status_data["roll_effect"] = roll_effect;
+      related_status_effects.push(status_data);
+    }
+  }
+
+  return related_status_effects;
+}
+
 export async function get_usable_keywords(actor, item, skill_path) {
   if (skill_path == undefined) return [];
   return utils.ruleset.character.getSkillAssociatedKeywordsEffects(
@@ -48,6 +71,22 @@ export function get_roll_data(roll_parameters, skill_path) {
   let skill_paths = skill_path.includes("///")
     ? skill_path.split("///")
     : [skill_path];
+  for (let status_data of roll_parameters.related_status_effects) {
+    console.debug(status_data);
+    let alterations = [status_data.roll_effect.alteration].map(
+      (skill_alteration) => {
+        console.debug(skill_alteration);
+        let result = {
+          dos_mod: skill_alteration.dos_mod,
+          adv_amount: skill_alteration.adv_amount,
+          disadv_amount: skill_alteration.disadv_amount,
+          is_danger: skill_alteration.is_danger,
+        };
+        return result;
+      },
+    );
+    utils.applyAlterationsToRollConfig(roll_parameters.roll_data, alterations);
+  }
   for (let keyword_data of roll_parameters.used_keywords) {
     let alterations = keyword_data.skill_alterations
       .filter((skill_alteration) =>
@@ -107,6 +146,9 @@ export function extract_effect_from_string(str) {
 
 export function get_effects_data(roll_parameters) {
   let effects = [];
+  for (let status_data of roll_parameters.related_status_effects) {
+    effects.push(...extract_effect_from_string(status_data.roll_effect.effect));
+  }
   for (let item_perk of roll_parameters.used_perks) {
     effects.push(...item_perk.get_effect());
   }

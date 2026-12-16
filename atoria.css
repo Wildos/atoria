@@ -1994,6 +1994,10 @@
 .system-atoria .atoria.roll-dialog ul li:not(:first-child) {
   margin-top: var(--atoria-rows-gap);
 }
+.system-atoria .atoria.dialog .atoria-alteration-display label,
+.system-atoria .atoria.roll-dialog .atoria-alteration-display label {
+  width: max-content;
+}
 .system-atoria .atoria.dialog.atoria-skill-creation-dialog input,
 .system-atoria .atoria.roll-dialog.atoria-skill-creation-dialog input {
   --atoria-input-width: 100%;
@@ -2056,8 +2060,8 @@
   color: var(--color-dark-1);
 }
 .system-atoria .chat-message .atoria .result-degree {
-  flex: 0;
-  min-width: 6em;
+  /* flex:0; */
+  text-align: end;
   width: fit-content;
 }
 .system-atoria .chat-message .atoria .message-content .inline-roll {

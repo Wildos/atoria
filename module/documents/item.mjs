@@ -574,6 +574,11 @@ export default class AtoriaItem extends Item {
   }
 
   async fillSkillWithUsableData(skill_data) {
+    skill_data.related_status_effects = await utils.get_related_status_effects(
+      this.actor,
+      this,
+      skill_data.path,
+    );
     skill_data.usable_keywords = await utils.get_usable_keywords(
       this.actor,
       this,
