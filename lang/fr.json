@@ -395,7 +395,7 @@
         "Supplementaries": "{amount} supplémentaire",
         "ActableModifiers": "{amount} technique(s) et ajout(s)",
         "Features": "{amount} aptitude(s) et enchantement(s)",
-        "RelatedStatusEffects": "{amount} états",
+        "RelatedStatusEffects": "{amount} état(s)",
         "UseX": "{character} utilise {thing}"
       }
     },

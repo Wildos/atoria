@@ -722,6 +722,12 @@ export default class AtoriaItem extends Item {
           )
         ).join(""),
       },
+      related_status_effects: {
+        length: roll_parameters.related_status_effects.length,
+        description: roll_parameters.related_status_effects
+          .map((status_data) => game.i18n.localize(status_data.name))
+          .join(", "),
+      },
       supplementaries: {
         length: roll_parameters.used_supplementaries.length,
         description: (
@@ -765,6 +771,17 @@ export default class AtoriaItem extends Item {
       }
     }
     let used_perks = [];
+    if (used_perks_data.related_status_effects.length !== 0) {
+      used_perks.push({
+        name: game.i18n.format(
+          "ATORIA.Chat_message.Used.RelatedStatusEffects",
+          {
+            amount: used_perks_data.related_status_effects.length,
+          },
+        ),
+        description: used_perks_data.related_status_effects.description,
+      });
+    }
     if (used_perks_data.keywords.length !== 0) {
       used_perks.push({
         name: game.i18n.format("ATORIA.Chat_message.Used.Keywords", {
