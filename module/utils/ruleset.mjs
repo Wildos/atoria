@@ -1193,8 +1193,6 @@ RULESET["character"] = class ActorRuleset {
     let initiative = actor.system.initiative;
 
     let obstruct_effect = this.getKeywordEffect(actor, "obstruct");
-    console.debug("obstruct_effect");
-    console.debug(obstruct_effect);
     if (obstruct_effect == undefined) return initiative;
 
     let effects = roll_helpers.extract_effect_from_string(
@@ -3502,7 +3500,7 @@ RULESET["status_effects"] = [
       {
         key: "system.armor.main",
         phase: "initial",
-        priority: 0,
+        priority: null,
         type: "subtract",
         value: 1,
       },
@@ -3529,35 +3527,35 @@ RULESET["status_effects"] = [
       {
         key: "token.detectionModes.basicSight.enabled",
         phase: "initial",
-        priority: 0,
+        priority: null,
         type: "override",
         value: false,
       },
       {
         key: "token.detectionModes.darkvision.enabled",
         phase: "initial",
-        priority: 0,
+        priority: null,
         type: "override",
         value: false,
       },
       {
         key: "token.detectionModes.lightPerception.enabled",
         phase: "initial",
-        priority: 0,
+        priority: null,
         type: "override",
         value: false,
       },
       {
         key: "token.detectionModes.seeAll.enabled",
         phase: "initial",
-        priority: 0,
+        priority: null,
         type: "override",
         value: false,
       },
       {
         key: "token.detectionModes.seeInvisibility.enabled",
         phase: "initial",
-        priority: 0,
+        priority: null,
         type: "override",
         value: false,
       },
@@ -3614,7 +3612,7 @@ RULESET["status_effects"] = [
       {
         key: "token.light.dim",
         phase: "initial",
-        priority: 0,
+        priority: null,
         type: "upgrade",
         value: 2,
       },
@@ -3659,14 +3657,14 @@ RULESET["status_effects"] = [
       {
         key: "system.resistance.fire",
         phase: "initial",
-        priority: 0,
+        priority: null,
         type: "add",
         value: 1,
       },
       {
         key: "system.resistance.lightning",
         phase: "initial",
-        priority: 0,
+        priority: null,
         type: "subtract",
         value: 1,
       },
@@ -3711,14 +3709,14 @@ RULESET["status_effects"] = [
       {
         key: "token.light.bright",
         phase: "initial",
-        priority: 0,
+        priority: null,
         type: "upgrade",
         value: 1,
       },
       {
         key: "token.light.dim",
         phase: "initial",
-        priority: 0,
+        priority: null,
         type: "upgrade",
         value: 2,
       },

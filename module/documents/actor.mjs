@@ -816,7 +816,6 @@ export default class AtoriaActor extends Actor {
 
   async takeOneKeywordUse(keyword_data) {
     let keyword_id = keyword_data.id;
-    console.log(keyword_data);
     if (keyword_id == "direct") {
       let direct_type = keyword_data.direct_type;
       await this.update({

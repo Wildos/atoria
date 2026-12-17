@@ -72,10 +72,8 @@ export function get_roll_data(roll_parameters, skill_path) {
     ? skill_path.split("///")
     : [skill_path];
   for (let status_data of roll_parameters.related_status_effects) {
-    console.debug(status_data);
     let alterations = [status_data.roll_effect.alteration].map(
       (skill_alteration) => {
-        console.debug(skill_alteration);
         let result = {
           dos_mod: skill_alteration.dos_mod,
           adv_amount: skill_alteration.adv_amount,
