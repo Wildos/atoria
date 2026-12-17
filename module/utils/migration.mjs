@@ -14,7 +14,6 @@ export async function migrateWorld() {
   }
 
   if (foundry.utils.isNewerVersion("0.3.40", current_version)) {
-    console.debug("isNewerVersion 0.3.40");
     const removed_skillsPath = [
       "system.knowledges.utilitarian.song",
       "system.knowledges.utilitarian.dance",
@@ -32,7 +31,6 @@ export async function migrateWorld() {
 
     for (const [actor, valid] of actors) {
       try {
-        console.debug(actor);
         const hidden_skills = actor.getFlag("atoria", "hidden_skills") ?? [];
         for (const removed_path of removed_skillsPath) {
           if (hidden_skills.includes(removed_path))

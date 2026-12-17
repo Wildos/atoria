@@ -38,12 +38,13 @@ export default class AtoriaActorNonPlayerCharacterSheetV2 extends AtoriaActorShe
 
         context.effects = await Promise.all(
           this.actor.effects.map(async (i) => {
-            i.descriptive_tooltip = await renderTemplate(
-              CONFIG.ATORIA.EFFECT_TOOLTIP_TEMPLATES,
-              {
-                effect: i,
-              },
-            );
+            i.descriptive_tooltip =
+              await foundry.applications.handlebars.renderTemplate(
+                CONFIG.ATORIA.EFFECT_TOOLTIP_TEMPLATES,
+                {
+                  effect: i,
+                },
+              );
             return i;
           }),
         );
@@ -120,6 +121,7 @@ export default class AtoriaActorNonPlayerCharacterSheetV2 extends AtoriaActorShe
                     direct_level,
                   );
                   eff["label"] = eff["label"] + " " + direct_type;
+                  eff["direct_type"] = direct_type;
                   eff["limit_remaining"] =
                     this.actor.system.keywords[keyword_id].limit_remaining;
                   eff["level"] = direct_level - 1;

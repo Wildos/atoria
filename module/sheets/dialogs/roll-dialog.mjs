@@ -179,10 +179,22 @@ export default class AtoriaRollDialog extends HandlebarsApplicationMixin(
     // Do things with the returned FormData
     let form_data_obj = formData.object;
 
+    let related_status_effects = [];
     let used_keywords = [];
     let used_supplementaries = [];
     let used_perks = [];
     if (this.#current_skill != undefined) {
+      for (let value_key in form_data_obj) {
+        if (value_key.startsWith("related_status_effects.")) {
+          let index = parseInt((value_key.split(".") ?? [undefined])[1]);
+          if (!Number.isNaN(index) && form_data_obj[value_key]) {
+            related_status_effects.push(
+              this.#current_skill.related_status_effects[index],
+            );
+          }
+        }
+      }
+
       for (let value_key in form_data_obj) {
         if (value_key.startsWith("usable_keywords.")) {
           let index = parseInt((value_key.split(".") ?? [undefined])[1]);
@@ -355,6 +367,8 @@ export default class AtoriaRollDialog extends HandlebarsApplicationMixin(
         is_danger: form_data_obj.is_danger ?? false,
       },
       saves_asked: saves_asked,
+
+      related_status_effects: related_status_effects,
       used_keywords: used_keywords,
       used_supplementaries: used_supplementaries,
       used_perks: used_perks,
@@ -423,6 +437,8 @@ export default class AtoriaRollDialog extends HandlebarsApplicationMixin(
             skill_paths[1].startsWith(
               utils.ruleset.character.MARTIAL_CONTACT_WEAPON_PATH,
             );
+          context.related_status_effects =
+            this.#current_skill.related_status_effects;
           context.usable_keywords = await Promise.all(
             this.#current_skill.usable_keywords.map(async (keyword_data) => {
               return {

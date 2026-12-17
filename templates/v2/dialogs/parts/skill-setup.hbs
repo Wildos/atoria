@@ -23,6 +23,47 @@
         {{/if}}
     </div>
 
+
+    {{#if related_status_effects}}
+    <ul>
+        <li><h3>{{localize "ATORIA.Dialog.Skill_setup.Features"}}</h3></li>
+        <li class="flexrow">
+            {{#each related_status_effects}}
+                {{#unless this.roll_effect.conditionnal}}
+                <span>
+                    <input
+                    type="hidden" data-dtype="Boolean"
+                    name="related_status_effects.{{@index}}"
+                    id="related_status_effects.{{@index}}"
+                    value="true" />
+                    <label for="related_status_effects.{{@index}}" data-tooltip="{{this.description}}" >{{localize this.name}}</label>
+                    <!--Alteration-->
+                    {{>"atoria.v2.commons_partials.alteration-display" alteration=this.roll_effect.alteration
+                    systemFields=this.roll_effect.systemFields.alteration.fields }}
+                </span>
+                {{/unless}}
+            {{/each}}
+        </li>
+    {{#each related_status_effects}}
+        {{#if this.roll_effect.conditionnal}}
+            <li class="flexrow">
+            <input
+            type="checkbox" data-dtype="Boolean"
+            name="related_status_effects.{{@index}}"
+            id="related_status_effects.{{@index}}"/>
+            <label for="related_status_effects.{{@index}}" data-tooltip="{{this.description}}" >{{localize this.name}}</label>
+
+            <div style="display:flex;flex:0;min-width: fit-content;">
+            <!--Alteration-->
+            {{>"atoria.v2.commons_partials.alteration-display" alteration=this.roll_effect.alteration
+            systemFields=this.roll_effect.systemFields.alteration.fields }}
+            </div>
+            </li>
+        {{/if}}
+    {{/each}}
+    </ul>
+    {{/if}}
+
     {{#if usable_keywords}}
     <ul>
         <li><h3>{{localize "ATORIA.Dialog.Skill_setup.Keywords"}}</h3></li>

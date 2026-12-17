@@ -187,6 +187,7 @@ Hooks.once("init", function () {
   );
 
   CONFIG.statusEffects = RULESET.status_effects.sort(RULESET.sort_effects);
+  CONFIG.specialStatusEffects.BLIND = "blindess";
 
   // Internal System Last Migration Version
   game.settings.register("atoria", "worldLastMigrationVersion", {

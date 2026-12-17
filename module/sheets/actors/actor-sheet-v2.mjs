@@ -134,12 +134,13 @@ export default class AtoriaActorSheetV2 extends HandlebarsApplicationMixin(
 
         context.effects = await Promise.all(
           this.actor.effects.map(async (i) => {
-            i.descriptive_tooltip = await renderTemplate(
-              CONFIG.ATORIA.EFFECT_TOOLTIP_TEMPLATES,
-              {
-                effect: i,
-              },
-            );
+            i.descriptive_tooltip =
+              await foundry.applications.handlebars.renderTemplate(
+                CONFIG.ATORIA.EFFECT_TOOLTIP_TEMPLATES,
+                {
+                  effect: i,
+                },
+              );
             return i;
           }),
         );

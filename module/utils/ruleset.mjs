@@ -7,12 +7,11 @@ import * as roll_helpers from "../utils/roll_helpers.mjs";
 // TODO: NPC check lancement arme distant focalisatrice => Affiche distant | Distant au lieu de Enchantée | Arc
 // FIX: NPC: distant - les armes de contact on leur techniques de base en toute circonstance /!\ Tenter de mettre full path in skill retrieved to se if fix it without breaking
 
-// TODO: show skill_alterations in tooltips (features, item-enchant etc...) so it can be confirmed on chat-roll
-
 import {
   defineAlteration,
   defineTimePhaseLimitation,
 } from "../models/helpers.mjs";
+import { ruleset } from "./module.mjs";
 
 const RULESET = {};
 
@@ -172,11 +171,195 @@ RULESET["general"] = class GeneralRuleset {
       "}"
     );
   }
+
+  static _is_skill_path_from_type(skill_type, skill_path) {
+    return skill_path.startsWith(skill_type);
+  }
+
+  static _is_skill_path_matching_full_path(wanted_path, skill_path) {
+    return skill_path.startsWith(wanted_path);
+  }
+
+  static _is_attack(item) {
+    if (item == undefined) return false;
+    switch (item.type) {
+      case "weapon":
+        return true;
+      case "spell":
+        return item.system.markers.is_attack;
+    }
+    return false;
+  }
+
+  static get_roll_effect_for_status(actor_type, status, item, skill_path) {
+    switch (status) {
+      case "hungry":
+      case "dehydrated":
+        if (
+          this._is_skill_path_from_type(
+            ruleset.character.COMBAT_SKILLS,
+            skill_path,
+          ) ||
+          this._is_skill_path_from_type(
+            ruleset.character.PHYSICAL_SKILLS,
+            skill_path,
+          )
+        ) {
+          return {
+            effect: "",
+            conditionnal: false,
+            alteration: {
+              associated_skill: "",
+              dos_mod: -1,
+              adv_amount: 0,
+              disadv_amount: 0,
+              danger: false,
+            },
+          };
+        }
+        break;
+      case "brutal":
+        if (
+          this._is_skill_path_from_type(
+            ruleset.character.COMBAT_SKILLS,
+            skill_path,
+          )
+        ) {
+          return {
+            effect: "[[+1]]{Dégât Arme}",
+            conditionnal: false,
+            alteration: {
+              dos_mod: 0,
+              adv_amount: 0,
+              disadv_amount: 0,
+              danger: false,
+            },
+          };
+        }
+        break;
+      case "shocked":
+      case "drunk":
+      case "tired":
+        return {
+          effect: "",
+          conditionnal: false,
+          alteration: {
+            dos_mod: -1,
+            adv_amount: 0,
+            disadv_amount: 0,
+            danger: false,
+          },
+        };
+      case "numb":
+        if (this._is_attack(item)) {
+          return {
+            effect: "",
+            conditionnal: true,
+            alteration: {
+              dos_mod: -1,
+              adv_amount: 0,
+              disadv_amount: 0,
+              danger: false,
+            },
+          };
+        }
+        break;
+      case "immobilised":
+        if (
+          this._is_skill_path_matching_full_path(
+            actor_type == "non-player-character"
+              ? ruleset.character.REFLEX_CATEGORY_SKILL_PATH
+              : ruleset.character.DODGE_SKILL_PATH,
+            skill_path,
+          )
+        ) {
+          return {
+            effect: "",
+            conditionnal: actor_type == "non-player-character",
+            alteration: {
+              dos_mod: 0,
+              adv_amount: 0,
+              disadv_amount: 1,
+              danger: false,
+            },
+          };
+        }
+        break;
+      case "incited":
+        return {
+          effect: "",
+          conditionnal: true,
+          alteration: {
+            dos_mod: -1,
+            adv_amount: 0,
+            disadv_amount: 0,
+            danger: false,
+          },
+        };
+      case "seduced":
+        if (!(
+          this._is_skill_path_matching_full_path(
+            actor_type == "non-player-character"
+              ? ruleset.character.REFLEX_CATEGORY_SKILL_PATH
+              : ruleset.character.DODGE_SKILL_PATH,
+            skill_path,
+          ) ||
+          this._is_skill_path_matching_full_path(
+            actor_type == "non-player-character"
+              ? ruleset.character.REFLEX_CATEGORY_SKILL_PATH
+              : ruleset.character.PARRY_SKILL_PATH,
+            skill_path,
+          )
+        )) {
+          return {
+            effect: "",
+            conditionnal: true,
+            alteration: {
+              dos_mod: 0,
+              adv_amount: 0,
+              disadv_amount: 1,
+              danger: false,
+            },
+          };
+        }
+        break;
+      case "terrified":
+        if (
+          this._is_skill_path_matching_full_path(
+            actor_type == "non-player-character"
+              ? ruleset.character.REFLEX_CATEGORY_SKILL_PATH
+              : ruleset.character.DODGE_SKILL_PATH,
+            skill_path,
+          ) ||
+          this._is_skill_path_matching_full_path(
+            actor_type == "non-player-character"
+              ? ruleset.character.REFLEX_CATEGORY_SKILL_PATH
+              : ruleset.character.PARRY_SKILL_PATH,
+            skill_path,
+          )
+        ) {
+          return {
+            effect: "",
+            conditionnal: false,
+            alteration: {
+              dos_mod: 0,
+              adv_amount: 0,
+              disadv_amount: 1,
+              danger: false,
+            },
+          };
+        }
+        break;
+    }
+    return undefined;
+  }
 };
 
 RULESET["character"] = class ActorRuleset {
   static OPPORTUNITY_SKILL_PATH = "system.skills.physical.reflex.opportuneness";
+  static DODGE_SKILL_PATH = "system.skills.physical.reflex.dodge";
   static PARRY_SKILL_PATH = "system.skills.physical.reflex.parry";
+  static REFLEX_CATEGORY_SKILL_PATH = "system.skills.physical.reflex";
 
   static SILENCE_SKILL_PATH = "system.skills.physical.slyness.silence";
   static STEALTH_SKILL_PATH = "system.skills.physical.slyness.stealth";
@@ -200,6 +383,9 @@ RULESET["character"] = class ActorRuleset {
 
   static MARTIAL_CONTACT_WEAPON_PATH = "system.skills.weapon.contact";
   static MARTIAL_APART_WEAPON_PATH = "system.skills.weapon.apart";
+
+  static COMBAT_SKILLS = "system.skills.weapon";
+  static PHYSICAL_SKILLS = "system.skills.physical";
 
   static getSkillsTree(type) {
     switch (type) {
@@ -1014,7 +1200,9 @@ RULESET["character"] = class ActorRuleset {
     );
 
     if (effects.length > 0) {
-      let initative_effect = effects.find((eff) => eff.flavor == "initiative");
+      let initative_effect = effects.find(
+        (eff) => eff.flavor == game.i18n.localize("ATORIA.Ruleset.Initiative"),
+      );
 
       if (initative_effect != undefined) {
         initiative +=
@@ -1531,6 +1719,18 @@ RULESET["item"] = class ItemRuleset {
         weapon_skill.critical_fumble_modifier,
     };
 
+    let related_status_effects = [];
+    if (knowledge_skill.related_status_effects.length > 0)
+      related_status_effects.push(...knowledge_skill.related_status_effects);
+    if (weapon_skill.related_status_effects.length > 0)
+      related_status_effects.push(...weapon_skill.related_status_effects);
+
+    skill_data.related_status_effects = Array.from(
+      new Map(
+        related_status_effects.map((status) => [status.id, status]),
+      ).values(),
+    );
+
     skill_data.usable_keywords = [];
     if (knowledge_skill.usable_keywords.length > 0)
       skill_data.usable_keywords.push(...knowledge_skill.usable_keywords);
@@ -1557,6 +1757,7 @@ RULESET["item"] = class ItemRuleset {
 
       mastery: skill_data.mastery,
 
+      related_status_effects: skill_data.related_status_effects,
       usable_keywords: skill_data.usable_keywords,
       usable_perks: skill_data.usable_perks,
 
@@ -2916,7 +3117,7 @@ RULESET["keywords"] = {
           },
           {
             effect: game.i18n.localize(
-              "ATORIA.Ruleset.Keywords_description.Obstruct",
+              "ATORIA.Ruleset.Keywords_description.Obstruct+",
             ),
             skill_alterations: [],
             limit_amount: 0,
@@ -3295,6 +3496,15 @@ RULESET["status_effects"] = [
     name: "ATORIA.Ruleset.Status_effect.Shattered.Label",
     img: "systems/atoria/imgs/cracked-shield.svg",
     description: "ATORIA.Ruleset.Status_effect.Shattered.Description",
+    changes: [
+      {
+        key: "system.armor.main",
+        phase: "initial",
+        priority: null,
+        type: "subtract",
+        value: 1,
+      },
+    ],
   },
   {
     id: "brutal",
@@ -3313,6 +3523,43 @@ RULESET["status_effects"] = [
     name: "ATORIA.Ruleset.Status_effect.Blindness.Label",
     img: "icons/svg/blind.svg",
     description: "ATORIA.Ruleset.Status_effect.Blindness.Description",
+    changes: [
+      {
+        key: "token.detectionModes.basicSight.enabled",
+        phase: "initial",
+        priority: null,
+        type: "override",
+        value: false,
+      },
+      {
+        key: "token.detectionModes.darkvision.enabled",
+        phase: "initial",
+        priority: null,
+        type: "override",
+        value: false,
+      },
+      {
+        key: "token.detectionModes.lightPerception.enabled",
+        phase: "initial",
+        priority: null,
+        type: "override",
+        value: false,
+      },
+      {
+        key: "token.detectionModes.seeAll.enabled",
+        phase: "initial",
+        priority: null,
+        type: "override",
+        value: false,
+      },
+      {
+        key: "token.detectionModes.seeInvisibility.enabled",
+        phase: "initial",
+        priority: null,
+        type: "override",
+        value: false,
+      },
+    ],
   },
   {
     id: "shocked",
@@ -3361,6 +3608,15 @@ RULESET["status_effects"] = [
     name: "ATORIA.Ruleset.Status_effect.Burning.Label",
     img: "systems/atoria/imgs/flame.svg",
     description: "ATORIA.Ruleset.Status_effect.Burning.Description",
+    changes: [
+      {
+        key: "token.light.dim",
+        phase: "initial",
+        priority: null,
+        type: "upgrade",
+        value: 2,
+      },
+    ],
   },
   {
     id: "numb",
@@ -3397,6 +3653,22 @@ RULESET["status_effects"] = [
     name: "ATORIA.Ruleset.Status_effect.Moist.Label",
     img: "systems/atoria/imgs/water-drop.svg",
     description: "ATORIA.Ruleset.Status_effect.Moist.Description",
+    changes: [
+      {
+        key: "system.resistance.fire",
+        phase: "initial",
+        priority: null,
+        type: "add",
+        value: 1,
+      },
+      {
+        key: "system.resistance.lightning",
+        phase: "initial",
+        priority: null,
+        type: "subtract",
+        value: 1,
+      },
+    ],
   },
   {
     id: "immobilised",
@@ -3433,6 +3705,22 @@ RULESET["status_effects"] = [
     name: "ATORIA.Ruleset.Status_effect.Radiate.Label",
     img: "icons/svg/paralysis.svg",
     description: "ATORIA.Ruleset.Status_effect.Radiate.Description",
+    changes: [
+      {
+        key: "token.light.bright",
+        phase: "initial",
+        priority: null,
+        type: "upgrade",
+        value: 1,
+      },
+      {
+        key: "token.light.dim",
+        phase: "initial",
+        priority: null,
+        type: "upgrade",
+        value: 2,
+      },
+    ],
   },
   {
     id: "maimed",

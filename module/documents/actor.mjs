@@ -333,6 +333,12 @@ export default class AtoriaActor extends Actor {
           )
         ).join(""),
       },
+      related_status_effects: {
+        length: roll_parameters.related_status_effects.length,
+        description: roll_parameters.related_status_effects
+          .map((status_data) => game.i18n.localize(status_data.name))
+          .join(", "),
+      },
       supplementaries: {
         length: 0,
         description: "",
@@ -358,6 +364,17 @@ export default class AtoriaActor extends Actor {
       }
     }
     let used_perks = [];
+    if (used_perks_data.related_status_effects.length !== 0) {
+      used_perks.push({
+        name: game.i18n.format(
+          "ATORIA.Chat_message.Used.RelatedStatusEffects",
+          {
+            amount: used_perks_data.related_status_effects.length,
+          },
+        ),
+        description: used_perks_data.related_status_effects.description,
+      });
+    }
     if (used_perks_data.keywords.length !== 0) {
       used_perks.push({
         name: game.i18n.format("ATORIA.Chat_message.Used.Keywords", {
@@ -513,6 +530,8 @@ export default class AtoriaActor extends Actor {
     }
 
     // -----------------
+    martial_skill.related_status_effects =
+      await utils.get_related_status_effects(this, undefined, skill_path);
     martial_skill.usable_keywords = await utils.get_usable_keywords(
       this,
       undefined,
@@ -544,6 +563,11 @@ export default class AtoriaActor extends Actor {
     }
 
     // -----------------
+    skill.related_status_effects = await utils.get_related_status_effects(
+      this,
+      undefined,
+      skill_path,
+    );
     skill.usable_keywords = await utils.get_usable_keywords(
       this,
       undefined,
@@ -792,7 +816,6 @@ export default class AtoriaActor extends Actor {
 
   async takeOneKeywordUse(keyword_data) {
     let keyword_id = keyword_data.id;
-    console.log(keyword_data);
     if (keyword_id == "direct") {
       let direct_type = keyword_data.direct_type;
       await this.update({

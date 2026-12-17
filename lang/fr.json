@@ -395,6 +395,7 @@
         "Supplementaries": "{amount} supplémentaire",
         "ActableModifiers": "{amount} technique(s) et ajout(s)",
         "Features": "{amount} aptitude(s) et enchantement(s)",
+        "RelatedStatusEffects": "{amount} état(s)",
         "UseX": "{character} utilise {thing}"
       }
     },
@@ -1404,8 +1405,8 @@
         "Noisy": "Déplacement : DR Discrétion - Silence | Furtivité -1",
         "Noisy+": "Déplacement : Désavantage Discrétion - Silence | Furtivité",
         "Noisy++": "Déplacement : Désavantage DR Discrétion - Silence | Furtivité -1",
-        "Obstruct": "Initiative -1",
-        "Obstruct+": "Initiative -1D2",
+        "Obstruct": "[[-1]]{Initiative}",
+        "Obstruct+": "[[-1D2]]{Initiative}",
         "Restrictive": "DR Perception -1",
 
         "Preserve": "Peut contenir jusqu'à X ressource augmentant de Y.</br>5 endurance considérés comme 1 seul X</br>Sort réussi : X peut être utilisé pour coût."
