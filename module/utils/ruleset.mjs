@@ -3610,6 +3610,15 @@ RULESET["status_effects"] = [
     name: "ATORIA.Ruleset.Status_effect.Burning.Label",
     img: "systems/atoria/imgs/flame.svg",
     description: "ATORIA.Ruleset.Status_effect.Burning.Description",
+    changes: [
+      {
+        key: "token.light.dim",
+        phase: "initial",
+        priority: 0,
+        type: "upgrade",
+        value: 2,
+      },
+    ],
   },
   {
     id: "numb",
