@@ -577,11 +577,11 @@ RULESET["character"] = class ActorRuleset {
             "zoology",
           ],
           utilitarian: [
-            "song-n-dance",
             "hunting",
             "construction",
             "dressage",
             "theft",
+            "song-n-dance",
             "nature",
             "fishing",
             "transport",
