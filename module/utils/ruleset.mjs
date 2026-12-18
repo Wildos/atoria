@@ -68,7 +68,7 @@ RULESET["general"] = class GeneralRuleset {
       seconds_left = seconds % 360;
     } else if (seconds >= 60) {
       main_amount = Math.floor(seconds / 60);
-      main_type = "minutes";
+      main_type = "minute";
       seconds_left = seconds % 60;
     } else if (seconds >= 6) {
       main_amount = Math.floor(seconds / 6);
@@ -577,11 +577,11 @@ RULESET["character"] = class ActorRuleset {
             "zoology",
           ],
           utilitarian: [
-            "song-n-dance",
             "hunting",
             "construction",
             "dressage",
             "theft",
+            "song-n-dance",
             "nature",
             "fishing",
             "transport",
