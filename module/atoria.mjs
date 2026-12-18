@@ -343,11 +343,21 @@ Hooks.once("init", function () {
     restricted: true,
   });
 
+  game.atoria = {
+    rollItem: utils.roll_item,
+  };
+
   utils.handlebars.registerHandlebarsHelpers();
   return utils.handlebars.preloadHandlebarsTemplates();
 });
 
 Hooks.once("ready", async function () {
+  Hooks.on("hotbarDrop", (bar, data, slot) => {
+    if (data.type !== "Item") return;
+    utils.createItemMacro(data, slot);
+    return false;
+  });
+
   // Migration check is only for GM
   if (!game.users.activeGM?.isSelf) return;
 

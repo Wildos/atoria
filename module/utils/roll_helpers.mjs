@@ -203,3 +203,43 @@ export async function get_recap_content(rolls) {
     },
   );
 }
+
+export async function createItemMacro(data, slot) {
+  const item = await Item.implementation.fromDropData(data);
+  if (!item?.actor) {
+    return ui.notifications.warn(
+      "You can only create macro buttons for owned items.",
+    );
+  }
+
+  if (!["action", "spell", "opportunity", "feature"].includes(item.type)) {
+    return;
+  }
+
+  const command = `game.atoria.rollItem("${item.uuid}");`;
+  let macro = game.macros.find(
+    (m) => m.name === item.name && m.type == "script" && m.command === command,
+  );
+
+  if (!macro) {
+    macro = await Macro.create({
+      name: item.name,
+      type: "script",
+      img: item.img,
+      command,
+      flags: {},
+    });
+  }
+
+  await game.user.assignHotbarMacro(macro, slot);
+}
+
+export function roll_item(item_uuid) {
+  const item = fromUuidSync(item_uuid);
+  if (
+    item != null &&
+    ["action", "spell", "opportunity", "feature"].includes(item.type)
+  ) {
+    item.rollAction();
+  }
+}
